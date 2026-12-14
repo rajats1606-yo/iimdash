@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IIMK EPGP-19 • Slot II Dashboard</title>
+
+  <!-- Tailwind CSS & Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hide scrollbar on horizontal tab strips while keeping touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 14px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .toast-visible {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+
+    /* Clean Print / PDF export */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 pb-24 overflow-x-hidden">
+
+  <!-- ============================================================ -->
+  <!-- TOP HERO HEADER & EDITABLE MORNING BUS BANNER                -->
+  <!-- ============================================================ -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-6">
+      <!-- Top Row: Title, Sync Badge & Quick Actions -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-semibold tracking-wide uppercase">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              IIM Kozhikode • Slot II (Dec 14–22)
+            </span>
+            <button
+              type="button"
+              onclick="openBackupModal()"
+              id="syncStatusPill"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-slate-200 transition-colors no-print"
+              title="Backup & Sync options"
+            >
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="syncLabel">Initializing...</span>
+            </button>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">
+            EPGP-19 In-Campus Dashboard
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Rajat Hariom Sharma • Weekend Batch • Section <strong class="text-white">D / D2</strong> (Phase V)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 no-print">
+          <button
+            type="button"
+            onclick="toggleQuickGlance()"
+            class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+          >
+            Quick IDs
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-semibold text-white shadow-sm transition-colors"
+          >
+            Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Morning Shuttle Alert Strip -->
+      <div class="mt-4 p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="bannerTag" class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wide">
+              Tue Dec 15 • Bus 7:10 AM
+            </span>
+            <span id="bannerBusInfo" class="text-xs sm:text-sm font-bold text-white">
+              Route 3 (<span class="font-mono">KL02AY6464</span>) • Sl. No. 18
+            </span>
+          </div>
+          <p id="bannerSubtext" class="text-xs text-slate-200 leading-relaxed">
+            Report by <strong class="text-amber-300">7:05 AM</strong> in front of
+            <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Span+Kozhikode" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white hover:text-indigo-200">Hotel Span</a>
+            (~200m from Hotel Maharani). Bus will not wait.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+          <a
+            id="bannerCallLink"
+            href="tel:+917034317013"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-sm transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+            <span id="bannerCallText">Call Midhun</span>
+          </a>
+          <button
+            type="button"
+            onclick="copyCurrentBusNo()"
+            class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors"
+          >
+            Copy Bus
+          </button>
+          <button
+            type="button"
+            onclick="openBusModal()"
+            class="px-3 py-2.5 rounded-xl bg-indigo-500/35 hover:bg-indigo-500/55 border border-indigo-300/30 text-indigo-100 text-xs font-semibold transition-colors"
+          >
+            Edit Bus
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Quick-Glance IDs Drawer (Hosting-Safe: No Passwords or PNRs) -->
+      <div id="quickGlanceDrawer" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-950/60 border border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <button type="button" onclick="copyText('EPGP/19/338', 'Roll No. copied')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+          <span class="block text-[10px] uppercase tracking-wider text-slate-400">Roll Number</span>
+          <span class="font-mono font-bold text-white">EPGP/19/338</span>
+        </button>
+        <button type="button" onclick="copyText('EPGP191542', 'Application No. copied')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+          <span class="block text-[10px] uppercase tracking-wider text-slate-400">App Number</span>
+          <span class="font-mono font-bold text-white">EPGP191542</span>
+        </button>
+        <button type="button" onclick="copyText('eil26rajat@iimk.ac.in', 'IIMK Email copied')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+          <span class="block text-[10px] uppercase tracking-wider text-slate-400">IIMK Email / LMS</span>
+          <span class="font-mono font-bold text-indigo-300 truncate block">eil26rajat@iimk.ac.in</span>
+        </button>
+        <button type="button" onclick="copyText('Counter-2 (10:30–11:30 AM)', 'Verification slot copied')" class="text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+          <span class="block text-[10px] uppercase tracking-wider text-slate-400">Doc Verification</span>
+          <span class="font-bold text-emerald-300">Counter-2 • 10:30 AM</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- PRIMARY STICKY NAVIGATION TABS                               -->
+  <!-- ============================================================ -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+      <button type="button" data-tab="schedule" onclick="switchTab('schedule')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+        Daily Schedule
+      </button>
+      <button type="button" data-tab="checklists" onclick="switchTab('checklists')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+        Checklists <span id="checklistBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">0/0</span>
+      </button>
+      <button type="button" data-tab="courses" onclick="switchTab('courses')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+        Q1 Courses & OB-I
+      </button>
+      <button type="button" data-tab="notes" onclick="switchTab('notes')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+        Quick Notes <span id="notesBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">0</span>
+      </button>
+      <button type="button" data-tab="info" onclick="switchTab('info')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+        Contacts & Links
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- MAIN CONTENT CONTAINER                                       -->
+  <!-- ============================================================ -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- ========================================================== -->
+    <!-- TAB 1: DAILY SCHEDULE (DEC 14–22) + MOBILE SESSION EDITOR  -->
+    <!-- ========================================================== -->
+    <section id="tab-schedule" class="tab-panel space-y-4">
+      <!-- Day Selector Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 no-print" id="dayPillsContainer"></div>
+
+      <!-- Active Day Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="activeDayTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Tue, Dec 15 — Registration & Doc Verification</h2>
+              <span id="activeDayTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">Campus Day 1</span>
+            </div>
+            <p id="activeDaySubtitle" class="text-xs text-slate-500 mt-1">Reach Hotel Span by 7:05 AM • Counter-2 Verification at 10:30–11:30 AM</p>
+          </div>
+          <button
+            type="button"
+            onclick="openSessionModal()"
+            class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Add Slot / Class
+          </button>
+        </div>
+
+        <!-- Timeline Items -->
+        <div id="scheduleTimeline" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Dec 15 Reminder Strip -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <p class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">Campus Entry & Counter-2 Rule</p>
+          <p class="text-xs text-amber-800 leading-relaxed">
+            Carry <strong>2 printed copies of your Admission Offer Letter</strong> (Main Gate + Counter-2), <strong>printed Application Form</strong>, original ID/Degree/Marksheets, and hard-copy work-ex proofs. <strong>No soft copies accepted.</strong>
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="switchTab('checklists')"
+          class="no-print shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold transition-colors"
+        >
+          Open Doc Checklist
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 2: INTERACTIVE CHECKLISTS (DOCS + CAMPUS TASKS)        -->
+    <!-- ========================================================== -->
+    <section id="tab-checklists" class="tab-panel hidden space-y-5">
+      <!-- Progress Overview & Quick Add -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Verification & Campus Checklists</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tap items to mark done, or add your own custom tasks from your phone.</p>
+          </div>
+          <div class="text-right">
+            <span id="overallProgressText" class="text-lg font-extrabold text-indigo-600">0%</span>
+            <p id="overallProgressCount" class="text-[11px] font-medium text-slate-500">0 of 0 done</p>
+          </div>
+        </div>
+        <div class="mt-3 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="overallProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Inline Add Task Form -->
+        <form onsubmit="handleAddTask(event)" class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2 no-print">
+          <input
+            id="newTaskInput"
+            type="text"
+            placeholder="Add a custom reminder (e.g., Buy notebook, Check laundry)..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            required
+          />
+          <div class="flex gap-2">
+            <select id="newTaskGroup" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="campus">Campus & Daily</option>
+              <option value="docs">Doc Verification</option>
+            </select>
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors shrink-0"
+            >
+              + Add Task
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Checklist Group 1: Mandatory Dec 15 Verification Docs -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+        <div class="px-4 sm:px-5 py-3.5 bg-rose-50/80 border-b border-rose-100 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-rose-950">1. Counter-2 Document Verification (Dec 15 • 10:30–11:30 AM)</h3>
+            <p class="text-[11px] text-rose-800">Originals & printed hard copies only • Keep in waterproof zip folder in cabin backpack</p>
+          </div>
+          <span id="docsCountPill" class="shrink-0 px-2.5 py-1 rounded-full bg-white text-rose-700 border border-rose-200 text-xs font-bold">0/0</span>
+        </div>
+        <div id="checklist-docs" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Checklist Group 2: Campus Setup & Daily Logistics -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+        <div class="px-4 sm:px-5 py-3.5 bg-indigo-50/80 border-b border-indigo-100 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-indigo-950">2. Campus Setup, Attire & Week Logistics</h3>
+            <p class="text-[11px] text-indigo-800">Tech security, campus collectibles & Dec 15–22 milestones</p>
+          </div>
+          <span id="campusCountPill" class="shrink-0 px-2.5 py-1 rounded-full bg-white text-indigo-700 border border-indigo-200 text-xs font-bold">0/0</span>
+        </div>
+        <div id="checklist-campus" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: QUARTER-I LMS COURSES & OB-I CASE TRACKER           -->
+    <!-- ========================================================== -->
+    <section id="tab-courses" class="tab-panel hidden space-y-5">
+      <!-- 6 LMS Courses Grid -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Quarter-I LMS Courses (Section D)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Confirmed on <span class="font-mono text-slate-700">lms.iimk.ac.in</span> • Classes begin Thu, Dec 17</p>
+          </div>
+          <a
+            href="https://lms.iimk.ac.in/my/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"
+          >
+            Open IIMK LMS
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-[10px] font-bold">19-D</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-2">General Information Sec D</h3>
+            <p class="text-xs text-slate-600 mt-1">Sec D1 & D2 participant lists, timetables & campus announcements.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+            <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-[10px] font-bold">19-FA-D</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-2">Financial Accounting (FA)</h3>
+            <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Watch LMS for syllabus & faculty pre-reads.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50">
+            <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white font-mono text-[10px] font-bold">19-MC-D</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-2">Managerial Communications (MC)</h3>
+            <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Presentations & executive communication.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono text-[10px] font-bold">19-ME-D</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-2">Managerial Economics (ME)</h3>
+            <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Microeconomic frameworks & decision models.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-pink-200 bg-pink-50/50">
+            <span class="px-2 py-0.5 rounded-md bg-pink-600 text-white font-mono text-[10px] font-bold">19-OB1-D</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-2">Organizational Behaviour-I (OB1)</h3>
+            <p class="text-xs text-slate-600 mt-1">6 Cases (C1–C6) & 2 Readings (R1–R2) uploaded on Dec 14.</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-cyan-200 bg-cyan-50/50">
+            <span class="px-2 py-0.5 rounded-md bg-cyan-600 text-white font-mono text-[10px] font-bold">19-QT-D</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-2">Quantitative Techniques (QT)</h3>
+            <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Statistics & business analytics fundamentals.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Course Pre-Reads & Cases Tracker -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Cases, Readings & Assignment Tracker</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Tick off OB-I cases as you read them, or log new FA/ME/QT/MC readings.</p>
+          </div>
+          <span id="readingsCountPill" class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-bold">0/0 read</span>
+        </div>
+
+        <!-- Add Reading / Assignment Form -->
+        <form onsubmit="handleAddReading(event)" class="p-4 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2 no-print">
+          <select id="newReadingCourse" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="OB1">OB1</option>
+            <option value="FA">FA</option>
+            <option value="MC">MC</option>
+            <option value="ME">ME</option>
+            <option value="QT">QT</option>
+          </select>
+          <input
+            id="newReadingTitle"
+            type="text"
+            placeholder="Add case, chapter, or assignment (e.g., FA Ch 1 Balance Sheet)..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            required
+          />
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shrink-0"
+          >
+            + Add Item
+          </button>
+        </form>
+
+        <div id="readingsList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 4: QUICK NOTES PAD (PHONE-FRIENDLY)                    -->
+    <!-- ========================================================== -->
+    <section id="tab-notes" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Campus Quick Notes</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Jot down classroom changes, group mates, faculty tips, or next-day bus timings.</p>
+
+        <form onsubmit="handleAddNote(event)" class="mt-4 space-y-2.5 no-print">
+          <div class="flex flex-wrap gap-2">
+            <select id="noteCategory" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="General">General</option>
+              <option value="Timetable">Timetable / Class</option>
+              <option value="Bus & Stay">Bus & Stay</option>
+              <option value="People">Study Group / People</option>
+            </select>
+            <input
+              id="noteTitle"
+              type="text"
+              placeholder="Short title (optional)..."
+              class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <textarea
+            id="noteBody"
+            rows="3"
+            placeholder="Write your note here..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            required
+          ></textarea>
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"
+            >
+              Save Note
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="notesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 5: CONTACTS, LINKS & BACKUP (HOSTING-SAFE)             -->
+    <!-- ========================================================== -->
+    <section id="tab-info" class="tab-panel hidden space-y-5">
+      <!-- Privacy Notice -->
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-3">
+        <span class="mt-0.5 text-emerald-600 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        </span>
+        <div>
+          <p class="text-xs font-extrabold text-emerald-900">Hosting-Safe Version</p>
+          <p class="text-xs text-emerald-800 mt-0.5 leading-relaxed">
+            Default Gmail/LMS/Wi-Fi passwords and flight PNRs have been stripped from this page so it is safe to host on GitHub Pages. Keep passwords in your phone's password manager.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Key Contacts Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3 print-card">
+          <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Key IIMK & Transport Contacts</h3>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900" id="contactDriverName">Midhun (Route 3 Driver)</p>
+              <p class="text-[11px] text-slate-500 font-mono" id="contactDriverMeta">7034317013 • KL02AY6464</p>
+            </div>
+            <div class="flex gap-1.5 no-print">
+              <a id="contactDriverCall" href="tel:+917034317013" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Call</a>
+              <button type="button" onclick="copyCurrentDriverPhone()" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Copy</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900">Ms. Reshma U K (Sec D Co-ordinator)</p>
+              <p class="text-[11px] text-slate-500 font-mono">0495-2809492 • coresectiond@iimk.ac.in</p>
+            </div>
+            <div class="flex gap-1.5 no-print">
+              <a href="tel:04952809492" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Call</a>
+              <button type="button" onclick="copyText('coresectiond@iimk.ac.in', 'Email copied')" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Email</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900">EPGP Transport & General Office</p>
+              <p class="text-[11px] text-slate-500 font-mono">0495-2809492 / +91-495-2809418</p>
+            </div>
+            <a href="tel:+914952809418" class="no-print px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Call</a>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900">LMS / Email Password Help</p>
+              <p class="text-[11px] text-slate-500">Email <span class="font-mono">epgp1@iimk.ac.in</span> (CC Sec D)</p>
+            </div>
+            <button type="button" onclick="copyText('epgp1@iimk.ac.in', 'Support email copied')" class="no-print px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Copy</button>
+          </div>
+        </div>
+
+        <!-- Portals, Stay & Maps Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3 print-card">
+          <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Portals, Stay & Maps</h3>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <a href="https://lms.iimk.ac.in/my/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 font-bold text-indigo-900 transition-colors">
+              IIMK LMS Portal →
+              <span class="block text-[11px] font-normal text-indigo-700 mt-0.5">lms.iimk.ac.in</span>
+            </a>
+            <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-900 transition-colors">
+              IIMK Official Gmail →
+              <span class="block text-[11px] font-normal text-slate-600 mt-0.5 truncate">eil26rajat@iimk.ac.in</span>
+            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Span+Kozhikode" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 font-bold text-amber-950 transition-colors">
+              Bus Pickup Map →
+              <span class="block text-[11px] font-normal text-amber-800 mt-0.5">In front of Hotel Span</span>
+            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=IIM+Kozhikode+Campus" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-bold text-emerald-950 transition-colors">
+              IIMK Campus Map →
+              <span class="block text-[11px] font-normal text-emerald-800 mt-0.5">Kunnamangalam (673570)</span>
+            </a>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+            <p class="font-bold text-slate-900">Stay & Travel Summary</p>
+            <p class="text-slate-600"><strong>Hotel:</strong> Hotel Maharani, Kozhikode (Dec 14–22 • ~200m to Hotel Span)</p>
+            <p class="text-slate-600"><strong>Flights:</strong> Outbound BOM→CCJ (6E-2601, Dec 14) • Return CCJ→BOM (Dec 22)</p>
+            <p class="text-slate-600"><strong>Classroom:</strong> Phase V • Section D / Sub-section D2 • Weekend Batch</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Backup & Restore Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Transfer or Back Up Your Edits</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Copy a backup snapshot of your checkboxes, custom classes, bus edits & notes to restore on any device.</p>
+        </div>
+        <button
+          type="button"
+          onclick="openBackupModal()"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors"
+        >
+          Backup / Restore Data
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 1: EDIT DAILY BUS BANNER                               -->
+  <!-- ============================================================ -->
+  <div id="busModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Update Morning Bus Details</h3>
+        <button type="button" onclick="closeModal('busModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <form onsubmit="saveBusDetails(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Day Label</label>
+            <input id="busDayLabel" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Bus Departure Time</label>
+            <input id="busDepartTime" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Report Time</label>
+            <input id="busReportTime" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Route & Sl. No.</label>
+            <input id="busRouteLabel" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Vehicle Number</label>
+            <input id="busVehicleNo" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Pickup Point</label>
+            <input id="busPickupPoint" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Driver Name</label>
+            <input id="busDriverName" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Driver Phone</label>
+            <input id="busDriverPhone" type="tel" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono" required />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('busModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Save Bus Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 2: ADD CUSTOM SESSION / CLASS TO ACTIVE DAY            -->
+  <!-- ============================================================ -->
+  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Add Session to <span id="sessionModalDayLabel" class="text-indigo-600">Selected Day</span></h3>
+        <button type="button" onclick="closeModal('sessionModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <form onsubmit="saveCustomSession(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Time Slot</label>
+            <input id="sessTime" type="text" placeholder="e.g., 09:00 – 10:30 AM" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Type / Tag</label>
+            <select id="sessTag" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="Class">Class</option>
+              <option value="Important">Important</option>
+              <option value="Transport">Transport</option>
+              <option value="Meal / Break">Meal / Break</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Title</label>
+          <input id="sessTitle" type="text" placeholder="e.g., OB-I Session 1 (Case C1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" required />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Venue / Faculty / Notes</label>
+          <textarea id="sessDesc" rows="2" placeholder="e.g., Classroom Phase V • Prof. Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('sessionModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Add to Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 3: BACKUP / RESTORE STATE SNAPSHOT                     -->
+  <!-- ============================================================ -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Sync & Data Backup</h3>
+        <button type="button" onclick="closeModal('backupModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p id="backupStatusDesc" class="text-slate-600 leading-relaxed">
+          Copy your current dashboard state (checked items, custom sessions, bus updates, notes) as JSON, or paste a previously saved backup to restore.
+        </p>
+        <div class="flex gap-2">
+          <button type="button" onclick="copyBackupJSON()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+            Copy Backup Code
+          </button>
+          <button type="button" onclick="resetToDefaults()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">
+            Reset Default
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <label class="block font-semibold text-slate-700">Paste Backup JSON to Restore:</label>
+          <textarea id="restoreJsonInput" rows="3" placeholder='{"bus":{...}}' class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]"></textarea>
+          <button type="button" onclick="restoreFromJSON()" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
+            Restore Backup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TOAST NOTIFICATION                                           -->
+  <!-- ============================================================ -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-white/10 no-print">
+    Copied!
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- APPLICATION LOGIC + OPTIONAL FIRESTORE CLOUD SYNC            -->
+  <!-- ============================================================ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ------------------------------------------------------------
+    // 2. RUNTIME STATE, LOCAL STORAGE & OPTIONAL CLOUD SYNC
+    // ------------------------------------------------------------
+    const LOCAL_STORAGE_KEY = 'iimk_epgp19_dashboard_v2';
+    let appState = getDefaultState();
+    let activeTab = 'schedule';
+    let activeDayId = 'dec15'; // Defaults to Tue, Dec 15
+
+    let db = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let cloudSyncActive = false;
+    let localSaveAvailable = false;
+
+    function loadLocalState() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        localSaveAvailable = true;
+        if (raw) {
+          appState = mergeWithDefaults(JSON.parse(raw));
+        }
+      } catch (err) {
+        localSaveAvailable = false;
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+        localSaveAvailable = true;
+        return true;
+      } catch (err) {
+        localSaveAvailable = false;
+        return false;
+      }
+    }
+
+    function updateSyncBadge(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        mode === 'cloud' || mode === 'local' ? 'bg-emerald-400' :
+        mode === 'saving' ? 'bg-sky-400 animate-pulse' :
+        'bg-amber-400'
+      );
+    }
+
+    async function initCloudSync() {
+      // Only activate Firestore when environment provides __firebase_config
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        if (localSaveAvailable) {
+          updateSyncBadge('local', 'Auto-Saved on Device');
+        } else {
+          updateSyncBadge('session', 'Standalone • Tap to Backup');
+        }
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before any Firestore operations
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          updateSyncBadge(localSaveAvailable ? 'local' : 'session', localSaveAvailable ? 'Auto-Saved on Device' : 'Standalone • Tap to Backup');
+          return;
+        }
+
+        // RULE 1: Strict private user path
+        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
+
+        // Real-time listener with mandatory error callback
+        onSnapshot(
+          stateRef,
+          (snap) => {
+            cloudSyncActive = true;
+            if (snap.exists() && snap.data().payload) {
+              try {
+                const parsed = JSON.parse(snap.data().payload);
+                appState = mergeWithDefaults(parsed);
+                saveLocalState();
+                renderAll();
+              } catch (parseErr) {
+                console.error('Failed to parse cloud state:', parseErr);
+              }
+            }
+            updateSyncBadge('cloud', 'Cloud Synced');
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            cloudSyncActive = false;
+            updateSyncBadge(localSaveAvailable ? 'local' : 'session', localSaveAvailable ? 'Auto-Saved on Device' : 'Standalone • Tap to Backup');
+          }
+        );
+      } catch (err) {
+        console.error('Cloud sync initialization skipped:', err);
+        updateSyncBadge(localSaveAvailable ? 'local' : 'session', localSaveAvailable ? 'Auto-Saved on Device' : 'Standalone • Tap to Backup');
+      }
+    }
+
+    async function persistState() {
+      // Always save to browser storage first (persists on GitHub Pages)
+      const savedLocally = saveLocalState();
+
+      if (!db || !currentUser) {
+        if (savedLocally) {
+          updateSyncBadge('local', 'Auto-Saved on Device');
+        }
+        return;
+      }
+
+      try {
+        updateSyncBadge('saving', 'Saving...');
+        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
+        await setDoc(stateRef, {
+          payload: JSON.stringify(appState),
+          updatedAt: Date.now()
+        });
+        updateSyncBadge('cloud', 'Cloud Synced');
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        updateSyncBadge(savedLocally ? 'local' : 'session', savedLocally ? 'Saved on Device' : 'Save Error • Copy Backup');
+      }
+    }
+
+    async function persistState() {
+      if (!db || !currentUser) return;
+      try {
+        updateSyncBadge('saving', 'Saving...');
+        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
+        await setDoc(stateRef, {
+          payload: JSON.stringify(appState),
+          updatedAt: Date.now()
+        });
+        updateSyncBadge('cloud', 'Cloud Synced');
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        updateSyncBadge('session', 'Save Error • Copy Backup');
+      }
+    }
+
+    function mergeWithDefaults(saved) {
+      const def = getDefaultState();
+      return {
+        bus: { ...def.bus, ...(saved.bus || {}) },
+        customSessions: saved.customSessions || {},
+        tasks: Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks : def.tasks,
+        readings: Array.isArray(saved.readings) && saved.readings.length ? saved.readings : def.readings,
+        notes: Array.isArray(saved.notes) ? saved.notes : def.notes
+      };
+    }
+
+    // ------------------------------------------------------------
+    // 3. UI UTILITIES (ESCAPE HTML, TOAST, IFRAME-SAFE COPY)
+    // ------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden', 'toast-visible');
+      void toast.offsetWidth;
+      toast.classList.add('toast-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function copyText(text, successMsg = 'Copied to clipboard') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMsg);
+          return;
+        }
+      } catch (err) {
+        console.error('Copy fallback failed:', err);
+      }
+      showToast('Unable to auto-copy on this browser');
+    }
+
+    // ------------------------------------------------------------
+    // 4. RENDER FUNCTIONS
+    // ------------------------------------------------------------
+    function renderBusBanner() {
+      const b = appState.bus;
+      const cleanPhone = String(b.driverPhone || '').replace(/[^\d+]/g, '');
+      const mapQuery = encodeURIComponent((b.pickupPoint || 'Hotel Span') + ' Kozhikode');
+
+      document.getElementById('bannerTag').textContent = `${b.dayLabel} • Bus ${b.departTime}`;
+      document.getElementById('bannerBusInfo').innerHTML = `${escapeHtml(b.routeLabel)} (<span class="font-mono">${escapeHtml(b.vehicleNo)}</span>)`;
+      document.getElementById('bannerSubtext').innerHTML =
+        `Report by <strong class="text-amber-300">${escapeHtml(b.reportTime)}</strong> in front of ` +
+        `<a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white hover:text-indigo-200">${escapeHtml(b.pickupPoint)}</a>. ` +
+        `Bus will not wait.`;
+
+      const callLink = document.getElementById('bannerCallLink');
+      callLink.href = `tel:+91${cleanPhone.replace(/^\+?91/, '')}`;
+      document.getElementById('bannerCallText').textContent = `Call ${b.driverName}`;
+
+      // Also sync Contacts tab driver entry
+      const cName = document.getElementById('contactDriverName');
+      const cMeta = document.getElementById('contactDriverMeta');
+      const cCall = document.getElementById('contactDriverCall');
+      if (cName) cName.textContent = `${b.driverName} (${b.routeLabel.split('•')[0].trim()} Driver)`;
+      if (cMeta) cMeta.textContent = `${b.driverPhone} • ${b.vehicleNo}`;
+      if (cCall) cCall.href = `tel:+91${cleanPhone.replace(/^\+?91/, '')}`;
+    }
+
+    function renderDayPills() {
+      const container = document.getElementById('dayPillsContainer');
+      container.innerHTML = BASE_DAYS.map((d) => {
+        const isActive = d.id === activeDayId;
+        const customCount = (appState.customSessions[d.id] || []).length;
+        return `
+          <button
+            type="button"
+            onclick="selectDay('${d.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition-all ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+            }"
+          >
+            <div class="text-[10px] font-semibold uppercase tracking-wide ${isActive ? 'text-indigo-300' : 'text-slate-400'}">${d.dow}</div>
+            <div class="text-xs font-extrabold flex items-center gap-1">
+              ${d.short}
+              ${customCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-indigo-500'}"></span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getTagBadgeClasses(tag) {
+      switch (tag) {
+        case 'Important': return 'bg-rose-100 text-rose-800 border-rose-200';
+        case 'Transport': return 'bg-amber-100 text-amber-900 border-amber-200';
+        case 'Class': return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        case 'Meal / Break': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function renderSchedule() {
+      renderDayPills();
+      const day = BASE_DAYS.find((d) => d.id === activeDayId) || BASE_DAYS[1];
+      document.getElementById('activeDayTitle').textContent = day.title;
+      document.getElementById('activeDayTag').textContent = day.tag;
+      document.getElementById('activeDaySubtitle').textContent = day.subtitle;
+
+      const customItems = (appState.customSessions[day.id] || []).map((item) => ({ ...item, isCustom: true }));
+      const allItems = [...day.items, ...customItems];
+
+      const timeline = document.getElementById('scheduleTimeline');
+      timeline.innerHTML = allItems.map((item) => `
+        <div class="p-4 sm:px-5 flex items-start justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 min-w-0 flex-1">
+            <div class="sm:w-32 shrink-0 flex items-center sm:flex-col sm:items-start gap-2 sm:gap-1">
+              <span class="text-xs font-extrabold text-slate-900 font-mono">${escapeHtml(item.time)}</span>
+              <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${getTagBadgeClasses(item.tag)}">${escapeHtml(item.tag)}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-900">${escapeHtml(item.title)}</p>
+              ${item.desc ? `<p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</p>` : ''}
+            </div>
+          </div>
+          ${item.isCustom ? `
+            <button
+              type="button"
+              onclick="deleteCustomSession('${day.id}', '${item.id}')"
+              class="no-print shrink-0 p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+              title="Delete custom slot"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderChecklists() {
+      const docsTasks = appState.tasks.filter((t) => t.group === 'docs');
+      const campusTasks = appState.tasks.filter((t) => t.group === 'campus');
+
+      const renderGroup = (elId, list) => {
+        const container = document.getElementById(elId);
+        container.innerHTML = list.map((task) => `
+          <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
+            <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+              <input
+                type="checkbox"
+                ${task.done ? 'checked' : ''}
+                onchange="toggleTask('${task.id}')"
+                class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+              />
+              <span class="text-xs sm:text-sm leading-snug ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">
+                ${escapeHtml(task.text)}
+              </span>
+            </label>
+            ${task.custom ? `
+              <button
+                type="button"
+                onclick="deleteTask('${task.id}')"
+                class="no-print shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                title="Remove custom task"
+              >✕</button>
+            ` : ''}
+          </div>
+        `).join('');
+      };
+
+      renderGroup('checklist-docs', docsTasks);
+      renderGroup('checklist-campus', campusTasks);
+
+      const docsDone = docsTasks.filter((t) => t.done).length;
+      const campusDone = campusTasks.filter((t) => t.done).length;
+      const totalDone = docsDone + campusDone;
+      const total = appState.tasks.length;
+      const pct = total ? Math.round((totalDone / total) * 100) : 0;
+
+      document.getElementById('docsCountPill').textContent = `${docsDone}/${docsTasks.length}`;
+      document.getElementById('campusCountPill').textContent = `${campusDone}/${campusTasks.length}`;
+      document.getElementById('checklistBadge').textContent = `${totalDone}/${total}`;
+      document.getElementById('overallProgressText').textContent = `${pct}%`;
+      document.getElementById('overallProgressCount').textContent = `${totalDone} of ${total} done`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderReadings() {
+      const container = document.getElementById('readingsList');
+      const doneCount = appState.readings.filter((r) => r.done).length;
+      document.getElementById('readingsCountPill').textContent = `${doneCount}/${appState.readings.length} read`;
+
+      container.innerHTML = appState.readings.map((item) => `
+        <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
+          <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+            <input
+              type="checkbox"
+              ${item.done ? 'checked' : ''}
+              onchange="toggleReading('${item.id}')"
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500 cursor-pointer shrink-0"
+            />
+            <div class="min-w-0">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold mr-1.5">${escapeHtml(item.course)}</span>
+              <span class="text-xs sm:text-sm ${item.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(item.title)}</span>
+            </div>
+          </label>
+          ${item.custom ? `
+            <button
+              type="button"
+              onclick="deleteReading('${item.id}')"
+              class="no-print shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+              title="Remove item"
+            >✕</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderNotes() {
+      const container = document.getElementById('notesList');
+      document.getElementById('notesBadge').textContent = appState.notes.length;
+
+      if (!appState.notes.length) {
+        container.innerHTML = `
+          <div class="sm:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+            No notes yet. Add quick classroom tips, group mates, or bus updates above.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.notes.map((n) => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-3 print-card">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold">${escapeHtml(n.category)}</span>
+              <span class="text-[10px] text-slate-400 font-medium">${escapeHtml(n.createdAt)}</span>
+            </div>
+            ${n.title ? `<h4 class="text-sm font-bold text-slate-900 mb-1">${escapeHtml(n.title)}</h4>` : ''}
+            <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body)}</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 no-print">
+            <button type="button" onclick="copyText(${JSON.stringify((n.title ? n.title + ': ' : '') + n.body)}, 'Note copied')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Copy</button>
+            <button type="button" onclick="deleteNote('${n.id}')" class="text-[11px] font-semibold text-rose-500 hover:text-rose-700">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.main-tab').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        btn.className = 'main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ' + (
+          isCurrent
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        );
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${activeTab}`);
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderBusBanner();
+      renderSchedule();
+      renderChecklists();
+      renderReadings();
+      renderNotes();
+    }
+
+    // ------------------------------------------------------------
+    // 5. INTERACTIVE HANDLERS (EXPOSED TO WINDOW)
+    // ------------------------------------------------------------
+    window.switchTab = (tabName) => {
+      activeTab = tabName;
+      renderTabs();
+    };
+
+    window.selectDay = (dayId) => {
+      activeDayId = dayId;
+      renderSchedule();
+    };
+
+    window.toggleQuickGlance = () => {
+      document.getElementById('quickGlanceDrawer').classList.toggle('hidden');
+    };
+
+    window.copyText = copyText;
+    window.copyCurrentBusNo = () => copyText(appState.bus.vehicleNo, `Bus No. ${appState.bus.vehicleNo} copied`);
+    window.copyCurrentDriverPhone = () => copyText(appState.bus.driverPhone, 'Driver phone copied');
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    // Edit Bus Modal
+    window.openBusModal = () => {
+      const b = appState.bus;
+      document.getElementById('busDayLabel').value = b.dayLabel;
+      document.getElementById('busDepartTime').value = b.departTime;
+      document.getElementById('busReportTime').value = b.reportTime;
+      document.getElementById('busRouteLabel').value = b.routeLabel;
+      document.getElementById('busVehicleNo').value = b.vehicleNo;
+      document.getElementById('busPickupPoint').value = b.pickupPoint;
+      document.getElementById('busDriverName').value = b.driverName;
+      document.getElementById('busDriverPhone').value = b.driverPhone;
+      document.getElementById('busModal').classList.remove('hidden');
+    };
+
+    window.saveBusDetails = (e) => {
+      e.preventDefault();
+      appState.bus = {
+        dayLabel: document.getElementById('busDayLabel').value.trim(),
+        departTime: document.getElementById('busDepartTime').value.trim(),
+        reportTime: document.getElementById('busReportTime').value.trim(),
+        routeLabel: document.getElementById('busRouteLabel').value.trim(),
+        vehicleNo: document.getElementById('busVehicleNo').value.trim(),
+        pickupPoint: document.getElementById('busPickupPoint').value.trim(),
+        driverName: document.getElementById('busDriverName').value.trim(),
+        driverPhone: document.getElementById('busDriverPhone').value.trim()
+      };
+      renderBusBanner();
+      persistState();
+      window.closeModal('busModal');
+      showToast('Morning bus updated');
+    };
+
+    // Add Custom Schedule Session
+    window.openSessionModal = () => {
+      const day = BASE_DAYS.find((d) => d.id === activeDayId);
+      document.getElementById('sessionModalDayLabel').textContent = day ? `${day.dow}, ${day.short}` : 'Selected Day';
+      document.getElementById('sessTime').value = '';
+      document.getElementById('sessTitle').value = '';
+      document.getElementById('sessDesc').value = '';
+      document.getElementById('sessionModal').classList.remove('hidden');
+    };
+
+    window.saveCustomSession = (e) => {
+      e.preventDefault();
+      const item = {
+        id: 'cs-' + Date.now(),
+        time: document.getElementById('sessTime').value.trim(),
+        tag: document.getElementById('sessTag').value,
+        title: document.getElementById('sessTitle').value.trim(),
+        desc: document.getElementById('sessDesc').value.trim()
+      };
+      if (!appState.customSessions[activeDayId]) {
+        appState.customSessions[activeDayId] = [];
+      }
+      appState.customSessions[activeDayId].push(item);
+      renderSchedule();
+      persistState();
+      window.closeModal('sessionModal');
+      showToast('Session added to schedule');
+    };
+
+    window.deleteCustomSession = (dayId, sessId) => {
+      if (!appState.customSessions[dayId]) return;
+      appState.customSessions[dayId] = appState.customSessions[dayId].filter((s) => s.id !== sessId);
+      renderSchedule();
+      persistState();
+      showToast('Custom slot removed');
+    };
+
+    // Tasks Handlers
+    window.toggleTask = (id) => {
+      const task = appState.tasks.find((t) => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      renderChecklists();
+      persistState();
+    };
+
+    window.handleAddTask = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newTaskInput');
+      const group = document.getElementById('newTaskGroup').value;
+      const text = input.value.trim();
+      if (!text) return;
+      appState.tasks.unshift({
+        id: 't-' + Date.now(),
+        group,
+        text,
+        done: false,
+        custom: true
+      });
+      input.value = '';
+      renderChecklists();
+      persistState();
+      showToast('Task added');
+    };
+
+    window.deleteTask = (id) => {
+      appState.tasks = appState.tasks.filter((t) => t.id !== id);
+      renderChecklists();
+      persistState();
+      showToast('Task removed');
+    };
+
+    // Readings Handlers
+    window.toggleReading = (id) => {
+      const item = appState.readings.find((r) => r.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      renderReadings();
+      persistState();
+    };
+
+    window.handleAddReading = (e) => {
+      e.preventDefault();
+      const course = document.getElementById('newReadingCourse').value;
+      const input = document.getElementById('newReadingTitle');
+      const title = input.value.trim();
+      if (!title) return;
+      appState.readings.push({
+        id: 'r-' + Date.now(),
+        course,
+        title,
+        done: false,
+        custom: true
+      });
+      input.value = '';
+      renderReadings();
+      persistState();
+      showToast('Reading added');
+    };
+
+    window.deleteReading = (id) => {
+      appState.readings = appState.readings.filter((r) => r.id !== id);
+      renderReadings();
+      persistState();
+      showToast('Reading removed');
+    };
+
+    // Notes Handlers
+    window.handleAddNote = (e) => {
+      e.preventDefault();
+      const category = document.getElementById('noteCategory').value;
+      const titleEl = document.getElementById('noteTitle');
+      const bodyEl = document.getElementById('noteBody');
+      const body = bodyEl.value.trim();
+      if (!body) return;
+
+      const now = new Date();
+      const stamp = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' +
+        now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+      appState.notes.unshift({
+        id: 'n-' + Date.now(),
+        category,
+        title: titleEl.value.trim(),
+        body,
+        createdAt: stamp
+      });
+      titleEl.value = '';
+      bodyEl.value = '';
+      renderNotes();
+      persistState();
+      showToast('Note saved');
+    };
+
+    window.deleteNote = (id) => {
+      appState.notes = appState.notes.filter((n) => n.id !== id);
+      renderNotes();
+      persistState();
+      showToast('Note deleted');
+    };
+
+    // Backup & Restore Modal
+    window.openBackupModal = () => {
+      document.getElementById('restoreJsonInput').value = '';
+      document.getElementById('backupStatusDesc').textContent = cloudSyncActive
+        ? 'Cloud Sync is active right now — your edits save automatically. You can also copy a JSON backup snapshot anytime.'
+        : localSaveAvailable
+          ? 'Your checkboxes, bus edits, custom classes & notes auto-save on this device automatically. Use Backup / Restore below only if you want to move edits to another device.'
+          : 'Copy a backup code before refreshing or switching devices, and paste it below to restore.';
+      document.getElementById('backupModal').classList.remove('hidden');
+    };
+
+    window.copyBackupJSON = () => {
+      copyText(JSON.stringify(appState), 'Backup JSON copied! Paste in Notes/WhatsApp');
+    };
+
+    window.restoreFromJSON = () => {
+      const raw = document.getElementById('restoreJsonInput').value.trim();
+      if (!raw) {
+        showToast('Paste a backup JSON first');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        appState = mergeWithDefaults(parsed);
+        renderAll();
+        persistState();
+        window.closeModal('backupModal');
+        showToast('Backup restored successfully!');
+      } catch (err) {
+        showToast('Invalid backup JSON format');
+      }
+    };
+
+    window.resetToDefaults = () => {
+      appState = getDefaultState();
+      renderAll();
+      persistState();
+      window.closeModal('backupModal');
+      showToast('Reset to default schedule');
+    };
+
+    // Boot App
+    loadLocalState();
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
