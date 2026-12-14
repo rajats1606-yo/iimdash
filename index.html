@@ -218,17 +218,28 @@
             <div class="flex flex-wrap items-center gap-2">
               <h2 id="activeDayTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Tue, Dec 15 — Registration & Doc Verification</h2>
               <span id="activeDayTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">Campus Day 1</span>
+              <span id="activeDayStatusBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
             </div>
             <p id="activeDaySubtitle" class="text-xs text-slate-500 mt-1">Reach Hotel Span by 7:05 AM • Counter-2 Verification at 10:30–11:30 AM</p>
           </div>
-          <button
-            type="button"
-            onclick="openSessionModal()"
-            class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-            Add Slot / Class
-          </button>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button
+              type="button"
+              id="toggleDayDoneBtn"
+              onclick="toggleActiveDayDone()"
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition-colors"
+            >
+              Mark Day Done
+            </button>
+            <button
+              type="button"
+              onclick="openSessionModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              Add Slot / Class
+            </button>
+          </div>
         </div>
 
         <!-- Timeline Items -->
@@ -719,6 +730,7 @@
     const BASE_DAYS = [
       {
         id: 'dec14',
+        date: '2026-12-14',
         dow: 'Mon',
         short: 'Dec 14',
         title: 'Mon, Dec 14 — Arrival & Prep',
@@ -747,6 +759,7 @@
       },
       {
         id: 'dec15',
+        date: '2026-12-15',
         dow: 'Tue',
         short: 'Dec 15',
         title: 'Tue, Dec 15 — Registration & Doc Verification',
@@ -787,6 +800,7 @@
       },
       {
         id: 'dec16',
+        date: '2026-12-16',
         dow: 'Wed',
         short: 'Dec 16',
         title: 'Wed, Dec 16 — Inauguration, Batch Photo & Dinner',
@@ -821,6 +835,7 @@
       },
       {
         id: 'dec17',
+        date: '2026-12-17',
         dow: 'Thu',
         short: 'Dec 17',
         title: 'Thu, Dec 17 — Quarter-I Classes Begin',
@@ -849,6 +864,7 @@
       },
       {
         id: 'dec18',
+        date: '2026-12-18',
         dow: 'Fri',
         short: 'Dec 18',
         title: 'Fri, Dec 18 — Quarter-I Classes',
@@ -871,6 +887,7 @@
       },
       {
         id: 'dec19',
+        date: '2026-12-19',
         dow: 'Sat',
         short: 'Dec 19',
         title: 'Sat, Dec 19 — Quarter-I Classes',
@@ -893,6 +910,7 @@
       },
       {
         id: 'dec20',
+        date: '2026-12-20',
         dow: 'Sun',
         short: 'Dec 20',
         title: 'Sun, Dec 20 — Quarter-I Classes',
@@ -915,6 +933,7 @@
       },
       {
         id: 'dec21',
+        date: '2026-12-21',
         dow: 'Mon',
         short: 'Dec 21',
         title: 'Mon, Dec 21 — Final Campus Day & Wrap-Up',
@@ -943,6 +962,7 @@
       },
       {
         id: 'dec22',
+        date: '2026-12-22',
         dow: 'Tue',
         short: 'Dec 22',
         title: 'Tue, Dec 22 — Checkout & Return Flight',
@@ -978,6 +998,7 @@
           driverPhone: '7034317013'
         },
         customSessions: {},
+        dayStatusOverrides: {},
         tasks: [
           // Group 1: Counter-2 Document Verification
           { id: 'd1', group: 'docs', text: 'Admission Offer Letter — 2 printed hard copies (Main Gate + Counter-2)', done: false, custom: false },
@@ -1043,10 +1064,43 @@
       return {
         bus: { ...def.bus, ...(saved.bus || {}) },
         customSessions: saved.customSessions && typeof saved.customSessions === 'object' ? saved.customSessions : {},
+        dayStatusOverrides: saved.dayStatusOverrides && typeof saved.dayStatusOverrides === 'object' ? saved.dayStatusOverrides : {},
         tasks: Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks : def.tasks,
         readings: Array.isArray(saved.readings) && saved.readings.length ? saved.readings : def.readings,
         notes: Array.isArray(saved.notes) ? saved.notes : def.notes
       };
+    }
+
+    // ------------------------------------------------------------
+    // 2B. AUTOMATIC DAY TRACKING HELPERS (LOCAL DEVICE DATE)
+    // ------------------------------------------------------------
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isDayToday(day) {
+      return Boolean(day && day.date === getTodayDateString());
+    }
+
+    function isDayDone(day) {
+      if (!day) return false;
+      const overrides = appState.dayStatusOverrides || {};
+      if (typeof overrides[day.id] === 'boolean') {
+        return overrides[day.id];
+      }
+      return day.date < getTodayDateString();
+    }
+
+    function getInitialActiveDayId() {
+      const todayDay = BASE_DAYS.find((d) => isDayToday(d) && !isDayDone(d));
+      if (todayDay) return todayDay.id;
+      const firstActive = BASE_DAYS.find((d) => !isDayDone(d));
+      if (firstActive) return firstActive.id;
+      return BASE_DAYS[BASE_DAYS.length - 1].id;
     }
 
     function loadLocalState() {
@@ -1254,27 +1308,57 @@
 
     function renderDayPills() {
       const container = document.getElementById('dayPillsContainer');
-      container.innerHTML = BASE_DAYS.map((d) => {
+      const activeDays = BASE_DAYS.filter((d) => !isDayDone(d));
+      const doneDays = BASE_DAYS.filter((d) => isDayDone(d));
+
+      const buildPill = (d, done) => {
         const isActive = d.id === activeDayId;
+        const isToday = isDayToday(d);
         const customCount = (appState.customSessions[d.id] || []).length;
+
+        let pillClasses = '';
+        let dowClasses = '';
+        if (done) {
+          pillClasses = isActive
+            ? 'bg-slate-600 text-slate-50 border-slate-600 shadow-sm'
+            : 'bg-slate-100/90 text-slate-400 border-slate-200/80 opacity-75 hover:opacity-100 hover:bg-slate-200/70 hover:text-slate-600';
+          dowClasses = isActive ? 'text-slate-200' : 'text-slate-400';
+        } else {
+          pillClasses = isActive
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40';
+          dowClasses = isActive ? 'text-indigo-300' : 'text-slate-400';
+        }
+
         return `
           <button
             type="button"
             onclick="selectDay('${d.id}')"
-            class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition-all ${
-              isActive
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
-            }"
+            class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition-all ${pillClasses}"
           >
-            <div class="text-[10px] font-semibold uppercase tracking-wide ${isActive ? 'text-indigo-300' : 'text-slate-400'}">${d.dow}</div>
-            <div class="text-xs font-extrabold flex items-center gap-1">
+            <div class="text-[10px] font-semibold uppercase tracking-wide flex items-center justify-between gap-1.5 ${dowClasses}">
+              <span>${d.dow}</span>
+              ${done ? '<span title="Completed">✓</span>' : (isToday ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-emerald-500'}" title="Today"></span>` : '')}
+            </div>
+            <div class="text-xs font-extrabold flex items-center gap-1 ${done && !isActive ? 'line-through decoration-slate-300' : ''}">
               ${d.short}
-              ${customCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-indigo-500'}"></span>` : ''}
+              ${customCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : (done ? 'bg-slate-400' : 'bg-indigo-500')}"></span>` : ''}
             </div>
           </button>
         `;
-      }).join('');
+      };
+
+      const dividerHtml = activeDays.length && doneDays.length
+        ? `<div class="shrink-0 flex flex-col items-center justify-center px-1 select-none" aria-hidden="true">
+             <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Done</span>
+             <div class="w-px h-5 bg-slate-300"></div>
+           </div>`
+        : '';
+
+      container.innerHTML =
+        activeDays.map((d) => buildPill(d, false)).join('') +
+        dividerHtml +
+        doneDays.map((d) => buildPill(d, true)).join('');
     }
 
     function getTagBadgeClasses(tag) {
@@ -1290,9 +1374,36 @@
     function renderSchedule() {
       renderDayPills();
       const day = BASE_DAYS.find((d) => d.id === activeDayId) || BASE_DAYS[1];
+      const done = isDayDone(day);
+      const today = isDayToday(day);
+
       document.getElementById('activeDayTitle').textContent = day.title;
       document.getElementById('activeDayTag').textContent = day.tag;
       document.getElementById('activeDaySubtitle').textContent = day.subtitle;
+
+      const statusBadge = document.getElementById('activeDayStatusBadge');
+      if (statusBadge) {
+        if (done) {
+          statusBadge.textContent = '✓ Completed Day';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+        } else if (today) {
+          statusBadge.textContent = '● Today';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        } else {
+          statusBadge.className = 'hidden';
+        }
+      }
+
+      const toggleBtn = document.getElementById('toggleDayDoneBtn');
+      if (toggleBtn) {
+        if (done) {
+          toggleBtn.textContent = 'Reopen Day';
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 text-xs font-bold transition-colors';
+        } else {
+          toggleBtn.textContent = '✓ Mark Done';
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-colors';
+        }
+      }
 
       const customItems = (appState.customSessions[day.id] || []).map((item) => ({ ...item, isCustom: true }));
       const allItems = [...day.items, ...customItems];
@@ -1470,8 +1581,17 @@
       renderSchedule();
     }
 
-    function toggleQuickGlance() {
-      document.getElementById('quickGlanceDrawer').classList.toggle('hidden');
+    function toggleActiveDayDone() {
+      const day = BASE_DAYS.find((d) => d.id === activeDayId);
+      if (!day) return;
+      const nextDone = !isDayDone(day);
+      if (!appState.dayStatusOverrides || typeof appState.dayStatusOverrides !== 'object') {
+        appState.dayStatusOverrides = {};
+      }
+      appState.dayStatusOverrides[day.id] = nextDone;
+      renderSchedule();
+      persistState();
+      showToast(nextDone ? `${day.short} marked done • Moved to right` : `${day.short} reopened`);
     }
 
     function copyCurrentBusNo() {
@@ -1718,6 +1838,7 @@
 
     // Boot App
     loadLocalState();
+    activeDayId = getInitialActiveDayId();
     renderAll();
     initCloudSync();
   </script>
