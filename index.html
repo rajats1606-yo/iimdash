@@ -19,7 +19,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Hide scrollbar on horizontal tab strips while keeping touch scroll */
+    /* Hide scrollbar on horizontal strips while preserving smooth touch scroll */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -43,7 +43,7 @@
       animation: fadeSlideUp 0.2s ease-out forwards;
     }
 
-    /* Clean Print / PDF export */
+    /* Clean Print / Save PDF layout */
     @media print {
       .no-print {
         display: none !important;
@@ -66,7 +66,7 @@
   <!-- ============================================================ -->
   <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-6">
-      <!-- Top Row: Title, Sync Badge & Quick Actions -->
+      <!-- Top Row: Title, Save Status & Quick Actions -->
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
@@ -79,10 +79,10 @@
               onclick="openBackupModal()"
               id="syncStatusPill"
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-slate-200 transition-colors no-print"
-              title="Backup & Sync options"
+              title="Backup & Restore options"
             >
-              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="syncLabel">Initializing...</span>
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="syncLabel">Auto-Saved on Device</span>
             </button>
           </div>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">
@@ -119,7 +119,7 @@
               Tue Dec 15 • Bus 7:10 AM
             </span>
             <span id="bannerBusInfo" class="text-xs sm:text-sm font-bold text-white">
-              Route 3 (<span class="font-mono">KL02AY6464</span>) • Sl. No. 18
+              Route 3 • Sl. No. 18 (<span class="font-mono">KL02AY6464</span>)
             </span>
           </div>
           <p id="bannerSubtext" class="text-xs text-slate-200 leading-relaxed">
@@ -681,13 +681,13 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <p id="backupStatusDesc" class="text-slate-600 leading-relaxed">
-          Copy your current dashboard state (checked items, custom sessions, bus updates, notes) as JSON, or paste a previously saved backup to restore.
+          Your checkboxes, bus edits, custom classes & notes auto-save on this device. Copy a backup snapshot anytime to transfer to another device.
         </p>
         <div class="flex gap-2">
           <button type="button" onclick="copyBackupJSON()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
             Copy Backup Code
           </button>
-          <button type="button" onclick="resetToDefaults()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">
+          <button type="button" id="resetBtn" onclick="handleResetClick()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors">
             Reset Default
           </button>
         </div>
@@ -710,26 +710,344 @@
   </div>
 
   <!-- ============================================================ -->
-  <!-- APPLICATION LOGIC + OPTIONAL FIRESTORE CLOUD SYNC            -->
+  <!-- APPLICATION LOGIC (OFFLINE-SAFE + OPTIONAL CLOUD SYNC)       -->
   <!-- ============================================================ -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    // ------------------------------------------------------------
+    // 1. STATIC BASE SCHEDULE & DEFAULT STATE FACTORY
+    // ------------------------------------------------------------
+    const BASE_DAYS = [
+      {
+        id: 'dec14',
+        dow: 'Mon',
+        short: 'Dec 14',
+        title: 'Mon, Dec 14 — Arrival & Prep',
+        tag: 'Travel Day',
+        subtitle: 'Check-in at Hotel Maharani • Route 3 shuttle confirmed • LMS active',
+        items: [
+          {
+            time: 'Arrival',
+            tag: 'Transport',
+            title: 'Flight BOM → CCJ (IndiGo 6E-2601) & Hotel Check-in',
+            desc: 'Checked into Hotel Maharani, Kozhikode (~200m walk from Hotel Span morning pickup).'
+          },
+          {
+            time: '03:47 PM',
+            tag: 'Transport',
+            title: 'Route 3 Shuttle Confirmed (KL02AY6464)',
+            desc: 'Passenger Sl. No. 18 • Pickup at 7:10 AM (report by 7:05 AM) in front of Hotel Span • Driver Midhun (7034317013).'
+          },
+          {
+            time: 'Evening',
+            tag: 'Important',
+            title: 'LMS Verified & Verification Folder Ready',
+            desc: 'Confirmed all 5 Quarter-I courses on lms.iimk.ac.in. Keep waterproof original documents folder in cabin backpack for tomorrow.'
+          }
+        ]
+      },
+      {
+        id: 'dec15',
+        dow: 'Tue',
+        short: 'Dec 15',
+        title: 'Tue, Dec 15 — Registration & Doc Verification',
+        tag: 'Campus Day 1',
+        subtitle: 'Report at Hotel Span by 7:05 AM • Counter-2 Verification at 10:30–11:30 AM',
+        items: [
+          {
+            time: '07:05 AM',
+            tag: 'Transport',
+            title: 'Report at Pickup Point (In front of Hotel Span)',
+            desc: 'Route 3 • Bus KL02AY6464 • Sl. No. 18 • Driver Midhun (7034317013). Departs 7:10 AM sharp — bus will not wait.'
+          },
+          {
+            time: '08:00 AM',
+            tag: 'Important',
+            title: 'IIMK Main Gate Entry & Campus Reporting',
+            desc: 'Show printed Admission Offer Letter at Main Gate. Proceed to MDP Auditorium, Viveka Block (MDC).'
+          },
+          {
+            time: '10:30 – 11:30 AM',
+            tag: 'Important',
+            title: 'Document Verification — Counter-2',
+            desc: 'Roll EPGP/19/338 • App EPGP191542 • Originals & hard copies ONLY (Offer Letter, printed App Form, Govt ID, Degree, Marksheets & Work-Ex proofs).'
+          },
+          {
+            time: '11:30 AM – 05:00 PM',
+            tag: 'Class',
+            title: 'ID Card, Academic Handbook & Start-up Kit Collection',
+            desc: 'Collect Physical IIMK ID Card, Academic Handbook, Calendar & Quarter-I Textbooks. Attend campus orientation briefings.'
+          },
+          {
+            time: '05:30 PM',
+            tag: 'Transport',
+            title: 'Return Shuttle to Hotel Maharani',
+            desc: 'Confirm evening boarding bay & Wednesday morning pickup time with Route 3 coordinator / Midhun before leaving.'
+          }
+        ]
+      },
+      {
+        id: 'dec16',
+        dow: 'Wed',
+        short: 'Dec 16',
+        title: 'Wed, Dec 16 — Inauguration, Batch Photo & Dinner',
+        tag: 'Campus Day 2',
+        subtitle: 'Formal attire + blazer recommended • Official Batch Photo & Networking Dinner',
+        items: [
+          {
+            time: '07:05 AM',
+            tag: 'Transport',
+            title: 'Morning Shuttle Pickup (Hotel Span)',
+            desc: 'Wear your sharpest formal shirt + lightweight blazer (optional tie) for Inauguration & Batch Photo.'
+          },
+          {
+            time: '09:00 AM – 01:00 PM',
+            tag: 'Important',
+            title: 'Formal Inauguration Ceremony & Official Batch Photo',
+            desc: 'EPGP-19 Slot II Welcome Address, Director\'s Address & Group Photograph.'
+          },
+          {
+            time: '02:00 – 05:30 PM',
+            tag: 'Class',
+            title: 'Orientation, Programme Policies & Section D Briefing',
+            desc: 'Classroom Phase V • Section D / Sub-section D2 • Confirm Thursday class timetable on LMS.'
+          },
+          {
+            time: '07:00 PM',
+            tag: 'Meal / Break',
+            title: 'Networking Dinner',
+            desc: 'Connect with Section D / D2 peers & faculty. Confirm post-dinner return shuttle departure.'
+          }
+        ]
+      },
+      {
+        id: 'dec17',
+        dow: 'Thu',
+        short: 'Dec 17',
+        title: 'Thu, Dec 17 — Quarter-I Classes Begin',
+        tag: 'Campus Day 3',
+        subtitle: 'Classroom Phase V • Sec D / D2 • Tap "+ Add Slot / Class" to log exact timetable',
+        items: [
+          {
+            time: 'Morning',
+            tag: 'Transport',
+            title: 'Shuttle to IIMK Campus',
+            desc: 'Check updated morning bus timing from the evening announcement. Carry laptop, notebook & OB-I cases.'
+          },
+          {
+            time: '09:00 AM – 05:30 PM',
+            tag: 'Class',
+            title: 'Quarter-I Core Sessions (FA • MC • ME • OB1 • QT)',
+            desc: 'Classroom Phase V • Tap "+ Add Slot / Class" above as soon as daily session timings post on LMS.'
+          },
+          {
+            time: 'Evening',
+            tag: 'Personal',
+            title: 'Optional Mid-Trip Laundry Round',
+            desc: 'Give formal shirts for hotel laundry tonight or tomorrow evening to stay fresh for Dec 20–21.'
+          }
+        ]
+      },
+      {
+        id: 'dec18',
+        dow: 'Fri',
+        short: 'Dec 18',
+        title: 'Fri, Dec 18 — Quarter-I Classes',
+        tag: 'Campus Day 4',
+        subtitle: 'Classroom Phase V • Section D / D2 • Check LMS for pre-reads & group work',
+        items: [
+          {
+            time: 'Morning',
+            tag: 'Transport',
+            title: 'Shuttle to IIMK Campus',
+            desc: 'Route 3 pickup from Hotel Span. Keep umbrella handy for Kunnamangalam showers.'
+          },
+          {
+            time: '09:00 AM – 05:30 PM',
+            tag: 'Class',
+            title: 'Quarter-I Core Sessions (Phase V)',
+            desc: 'Use "+ Add Slot / Class" to log today\'s exact course order and faculty names.'
+          }
+        ]
+      },
+      {
+        id: 'dec19',
+        dow: 'Sat',
+        short: 'Dec 19',
+        title: 'Sat, Dec 19 — Quarter-I Classes',
+        tag: 'Campus Day 5',
+        subtitle: 'Classroom Phase V • Section D / D2 • Weekend core sessions',
+        items: [
+          {
+            time: 'Morning',
+            tag: 'Transport',
+            title: 'Shuttle to IIMK Campus',
+            desc: 'Route 3 pickup from Hotel Span.'
+          },
+          {
+            time: '09:00 AM – 05:30 PM',
+            tag: 'Class',
+            title: 'Quarter-I Core Sessions (Phase V)',
+            desc: 'Track OB-I cases & FA/QT/ME/MC assignments in the Q1 Courses tab.'
+          }
+        ]
+      },
+      {
+        id: 'dec20',
+        dow: 'Sun',
+        short: 'Dec 20',
+        title: 'Sun, Dec 20 — Quarter-I Classes',
+        tag: 'Campus Day 6',
+        subtitle: 'Classroom Phase V • Section D / D2 • Check suitcase weight for textbooks',
+        items: [
+          {
+            time: 'Morning',
+            tag: 'Transport',
+            title: 'Shuttle to IIMK Campus',
+            desc: 'Route 3 pickup from Hotel Span.'
+          },
+          {
+            time: '09:00 AM – 05:30 PM',
+            tag: 'Class',
+            title: 'Quarter-I Core Sessions (Phase V)',
+            desc: 'Review study group contacts & online weekend session schedule before leaving campus.'
+          }
+        ]
+      },
+      {
+        id: 'dec21',
+        dow: 'Mon',
+        short: 'Dec 21',
+        title: 'Mon, Dec 21 — Final Campus Day & Wrap-Up',
+        tag: 'Campus Day 7',
+        subtitle: 'Final Slot II classes • Paid campus courier desk available for heavy textbooks',
+        items: [
+          {
+            time: 'Morning',
+            tag: 'Transport',
+            title: 'Shuttle to IIMK Campus',
+            desc: 'Final campus shuttle day — bring any heavy books you plan to courier home.'
+          },
+          {
+            time: '09:00 AM – 05:30 PM',
+            tag: 'Class',
+            title: 'Closing Quarter-I In-Campus Sessions',
+            desc: 'Classroom Phase V • Section D / D2.'
+          },
+          {
+            time: 'Afternoon',
+            tag: 'Important',
+            title: 'Optional Paid Campus Courier Desk',
+            desc: 'Ship heavy textbooks home if suitcase is close to IndiGo\'s 15 kg check-in allowance.'
+          }
+        ]
+      },
+      {
+        id: 'dec22',
+        dow: 'Tue',
+        short: 'Dec 22',
+        title: 'Tue, Dec 22 — Checkout & Return Flight',
+        tag: 'Departure',
+        subtitle: 'Hotel Maharani checkout • Return flight CCJ → BOM',
+        items: [
+          {
+            time: 'Morning',
+            tag: 'Important',
+            title: 'Hotel Maharani Checkout',
+            desc: 'Double-check IIMK Physical ID Card, Academic Handbook, original documents folder & chargers before leaving.'
+          },
+          {
+            time: 'Flight',
+            tag: 'Transport',
+            title: 'Kozhikode (CCJ) → Mumbai (BOM)',
+            desc: 'Allow buffer time for Calicut International Airport traffic.'
+          }
+        ]
+      }
+    ];
+
+    function getDefaultState() {
+      return {
+        bus: {
+          dayLabel: 'Tue Dec 15',
+          departTime: '7:10 AM',
+          reportTime: '7:05 AM',
+          routeLabel: 'Route 3 • Sl. No. 18',
+          vehicleNo: 'KL02AY6464',
+          pickupPoint: 'Hotel Span',
+          driverName: 'Midhun',
+          driverPhone: '7034317013'
+        },
+        customSessions: {},
+        tasks: [
+          // Group 1: Counter-2 Document Verification
+          { id: 'd1', group: 'docs', text: 'Admission Offer Letter — 2 printed hard copies (Main Gate + Counter-2)', done: false, custom: false },
+          { id: 'd2', group: 'docs', text: 'EPGP-19 Admission Application Form — 1 printed hard copy from portal', done: false, custom: false },
+          { id: 'd3', group: 'docs', text: 'Original Govt Photo ID showing "Rajat Hariom Sharma" + 1 photocopy', done: false, custom: false },
+          { id: 'd4', group: 'docs', text: 'Original Graduation Degree (or Provisional Certificate) + 1 photocopy', done: false, custom: false },
+          { id: 'd5', group: 'docs', text: 'Original Individual Semester/Year Marksheets + Consolidated Marksheet', done: false, custom: false },
+          { id: 'd6', group: 'docs', text: 'Current Employer: Offer Letter + First Salary Slip + Latest Salary Slip (hard copies)', done: false, custom: false },
+          { id: 'd7', group: 'docs', text: 'Previous Employer(s): Offer, Relieving & Service Certificates + First & Last Salary Slips', done: false, custom: false },
+          { id: 'd8', group: 'docs', text: 'Waterproof zip folder packed inside cabin backpack + 2 passport photos', done: false, custom: false },
+          // Group 2: Campus Setup & Logistics
+          { id: 'c1', group: 'campus', text: 'Route 3 shuttle confirmed (KL02AY6464 • 7:10 AM • Hotel Span • Midhun)', done: true, custom: false },
+          { id: 'c2', group: 'campus', text: 'LMS portal verified (lms.iimk.ac.in • 5 Quarter-I courses visible)', done: true, custom: false },
+          { id: 'c3', group: 'campus', text: 'Change default IIMK Gmail & LMS passwords after login', done: false, custom: false },
+          { id: 'c4', group: 'campus', text: 'Collect Physical IIMK ID Card, Academic Handbook & Textbooks (Dec 15)', done: false, custom: false },
+          { id: 'c5', group: 'campus', text: 'Keep sharp formal shirt + blazer ready for Dec 16 Inauguration & Batch Photo', done: false, custom: false },
+          { id: 'c6', group: 'campus', text: 'Check eil26rajat@iimk.ac.in for e-Library login & daily Section D timetable', done: false, custom: false },
+          { id: 'c7', group: 'campus', text: 'Use campus courier desk on Dec 21 if textbooks push luggage over 15 kg', done: false, custom: false }
+        ],
+        readings: [
+          { id: 'ob-c1', course: 'OB1', title: 'Case C1 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-c2', course: 'OB1', title: 'Case C2 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-c3', course: 'OB1', title: 'Case C3 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-c4', course: 'OB1', title: 'Case C4 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-c5', course: 'OB1', title: 'Case C5 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-c6', course: 'OB1', title: 'Case C6 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-r1', course: 'OB1', title: 'Reading R1 (Uploaded on LMS Dec 14)', done: false, custom: false },
+          { id: 'ob-r2', course: 'OB1', title: 'Reading R2 (Uploaded on LMS Dec 14)', done: false, custom: false }
+        ],
+        notes: [
+          {
+            id: 'n-starter-1',
+            category: 'Bus & Stay',
+            title: 'Morning Route 3 Quick Tip',
+            body: 'Walk ~200m from Hotel Maharani to stand in front of Hotel Span by 7:05 AM. Vehicle KL02AY6464 (Sl. No. 18), Driver Midhun: 7034317013.',
+            createdAt: 'Dec 14'
+          }
+        ]
+      };
+    }
 
     // ------------------------------------------------------------
     // 2. RUNTIME STATE, LOCAL STORAGE & OPTIONAL CLOUD SYNC
     // ------------------------------------------------------------
-    const LOCAL_STORAGE_KEY = 'iimk_epgp19_dashboard_v2';
+    const LOCAL_STORAGE_KEY = 'iimk_epgp19_dashboard_v3';
     let appState = getDefaultState();
     let activeTab = 'schedule';
-    let activeDayId = 'dec15'; // Defaults to Tue, Dec 15
+    let activeDayId = 'dec15'; // Opens directly to Tue, Dec 15
 
     let db = null;
+    let firestoreSetDoc = null;
+    let firestoreDoc = null;
     let currentUser = null;
     let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let cloudSyncActive = false;
     let localSaveAvailable = false;
+    let resetConfirmPending = false;
+    let resetConfirmTimer = null;
+
+    function mergeWithDefaults(saved) {
+      const def = getDefaultState();
+      if (!saved || typeof saved !== 'object') return def;
+      return {
+        bus: { ...def.bus, ...(saved.bus || {}) },
+        customSessions: saved.customSessions && typeof saved.customSessions === 'object' ? saved.customSessions : {},
+        tasks: Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks : def.tasks,
+        readings: Array.isArray(saved.readings) && saved.readings.length ? saved.readings : def.readings,
+        notes: Array.isArray(saved.notes) ? saved.notes : def.notes
+      };
+    }
 
     function loadLocalState() {
       try {
@@ -766,74 +1084,78 @@
       );
     }
 
+    // Dynamically load Firebase ONLY inside Preview sandbox when __firebase_config exists.
+    // On GitHub Pages, zero external Firebase scripts are fetched — instant offline-friendly load!
     async function initCloudSync() {
-      // Only activate Firestore when environment provides __firebase_config
       if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-        if (localSaveAvailable) {
-          updateSyncBadge('local', 'Auto-Saved on Device');
-        } else {
-          updateSyncBadge('session', 'Standalone • Tap to Backup');
-        }
+        updateSyncBadge(
+          localSaveAvailable ? 'local' : 'session',
+          localSaveAvailable ? 'Auto-Saved on Device' : 'Tap to Backup'
+        );
         return;
       }
 
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        db = getFirestore(app);
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
 
-        // RULE 3: Authenticate FIRST before any Firestore operations
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        db = fsMod.getFirestore(app);
+        firestoreDoc = fsMod.doc;
+        firestoreSetDoc = fsMod.setDoc;
+
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          const cred = await authMod.signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
         } else {
-          const cred = await signInAnonymously(auth);
+          const cred = await authMod.signInAnonymously(auth);
           currentUser = cred.user;
         }
 
-        if (!currentUser) {
-          updateSyncBadge(localSaveAvailable ? 'local' : 'session', localSaveAvailable ? 'Auto-Saved on Device' : 'Standalone • Tap to Backup');
-          return;
-        }
+        if (!currentUser) return;
 
-        // RULE 1: Strict private user path
-        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
-
-        // Real-time listener with mandatory error callback
-        onSnapshot(
+        const stateRef = firestoreDoc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
+        fsMod.onSnapshot(
           stateRef,
           (snap) => {
             cloudSyncActive = true;
             if (snap.exists() && snap.data().payload) {
               try {
-                const parsed = JSON.parse(snap.data().payload);
-                appState = mergeWithDefaults(parsed);
+                appState = mergeWithDefaults(JSON.parse(snap.data().payload));
                 saveLocalState();
                 renderAll();
               } catch (parseErr) {
-                console.error('Failed to parse cloud state:', parseErr);
+                console.error('Cloud parse error:', parseErr);
               }
             }
             updateSyncBadge('cloud', 'Cloud Synced');
           },
           (err) => {
-            console.error('Firestore listener error:', err);
+            console.error('Cloud listener error:', err);
             cloudSyncActive = false;
-            updateSyncBadge(localSaveAvailable ? 'local' : 'session', localSaveAvailable ? 'Auto-Saved on Device' : 'Standalone • Tap to Backup');
+            updateSyncBadge(
+              localSaveAvailable ? 'local' : 'session',
+              localSaveAvailable ? 'Auto-Saved on Device' : 'Tap to Backup'
+            );
           }
         );
       } catch (err) {
-        console.error('Cloud sync initialization skipped:', err);
-        updateSyncBadge(localSaveAvailable ? 'local' : 'session', localSaveAvailable ? 'Auto-Saved on Device' : 'Standalone • Tap to Backup');
+        updateSyncBadge(
+          localSaveAvailable ? 'local' : 'session',
+          localSaveAvailable ? 'Auto-Saved on Device' : 'Tap to Backup'
+        );
       }
     }
 
     async function persistState() {
-      // Always save to browser storage first (persists on GitHub Pages)
       const savedLocally = saveLocalState();
 
-      if (!db || !currentUser) {
+      if (!db || !currentUser || !firestoreDoc || !firestoreSetDoc) {
         if (savedLocally) {
           updateSyncBadge('local', 'Auto-Saved on Device');
         }
@@ -842,47 +1164,20 @@
 
       try {
         updateSyncBadge('saving', 'Saving...');
-        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
-        await setDoc(stateRef, {
+        const stateRef = firestoreDoc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
+        await firestoreSetDoc(stateRef, {
           payload: JSON.stringify(appState),
           updatedAt: Date.now()
         });
         updateSyncBadge('cloud', 'Cloud Synced');
       } catch (err) {
         console.error('Cloud save error:', err);
-        updateSyncBadge(savedLocally ? 'local' : 'session', savedLocally ? 'Saved on Device' : 'Save Error • Copy Backup');
+        updateSyncBadge(savedLocally ? 'local' : 'session', savedLocally ? 'Saved on Device' : 'Tap to Backup');
       }
-    }
-
-    async function persistState() {
-      if (!db || !currentUser) return;
-      try {
-        updateSyncBadge('saving', 'Saving...');
-        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboardState', 'main');
-        await setDoc(stateRef, {
-          payload: JSON.stringify(appState),
-          updatedAt: Date.now()
-        });
-        updateSyncBadge('cloud', 'Cloud Synced');
-      } catch (err) {
-        console.error('Cloud save error:', err);
-        updateSyncBadge('session', 'Save Error • Copy Backup');
-      }
-    }
-
-    function mergeWithDefaults(saved) {
-      const def = getDefaultState();
-      return {
-        bus: { ...def.bus, ...(saved.bus || {}) },
-        customSessions: saved.customSessions || {},
-        tasks: Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks : def.tasks,
-        readings: Array.isArray(saved.readings) && saved.readings.length ? saved.readings : def.readings,
-        notes: Array.isArray(saved.notes) ? saved.notes : def.notes
-      };
     }
 
     // ------------------------------------------------------------
-    // 3. UI UTILITIES (ESCAPE HTML, TOAST, IFRAME-SAFE COPY)
+    // 3. UI UTILITIES (HTML ESCAPING, TOAST, IFRAME-SAFE COPY)
     // ------------------------------------------------------------
     function escapeHtml(str) {
       return String(str || '')
@@ -932,27 +1227,29 @@
     // ------------------------------------------------------------
     function renderBusBanner() {
       const b = appState.bus;
-      const cleanPhone = String(b.driverPhone || '').replace(/[^\d+]/g, '');
+      const cleanDigits = String(b.driverPhone || '').replace(/[^\d]/g, '').replace(/^91(?=\d{10}$)/, '');
+      const telHref = cleanDigits ? `tel:+91${cleanDigits}` : '#';
       const mapQuery = encodeURIComponent((b.pickupPoint || 'Hotel Span') + ' Kozhikode');
 
       document.getElementById('bannerTag').textContent = `${b.dayLabel} • Bus ${b.departTime}`;
-      document.getElementById('bannerBusInfo').innerHTML = `${escapeHtml(b.routeLabel)} (<span class="font-mono">${escapeHtml(b.vehicleNo)}</span>)`;
+      document.getElementById('bannerBusInfo').innerHTML =
+        `${escapeHtml(b.routeLabel)} (<span class="font-mono">${escapeHtml(b.vehicleNo)}</span>)`;
       document.getElementById('bannerSubtext').innerHTML =
         `Report by <strong class="text-amber-300">${escapeHtml(b.reportTime)}</strong> in front of ` +
         `<a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white hover:text-indigo-200">${escapeHtml(b.pickupPoint)}</a>. ` +
         `Bus will not wait.`;
 
       const callLink = document.getElementById('bannerCallLink');
-      callLink.href = `tel:+91${cleanPhone.replace(/^\+?91/, '')}`;
+      callLink.href = telHref;
       document.getElementById('bannerCallText').textContent = `Call ${b.driverName}`;
 
-      // Also sync Contacts tab driver entry
+      // Keep Contacts tab synced with edited bus info
       const cName = document.getElementById('contactDriverName');
       const cMeta = document.getElementById('contactDriverMeta');
       const cCall = document.getElementById('contactDriverCall');
       if (cName) cName.textContent = `${b.driverName} (${b.routeLabel.split('•')[0].trim()} Driver)`;
       if (cMeta) cMeta.textContent = `${b.driverPhone} • ${b.vehicleNo}`;
-      if (cCall) cCall.href = `tel:+91${cleanPhone.replace(/^\+?91/, '')}`;
+      if (cCall) cCall.href = telHref;
     }
 
     function renderDayPills() {
@@ -1130,7 +1427,7 @@
             <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body)}</p>
           </div>
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 no-print">
-            <button type="button" onclick="copyText(${JSON.stringify((n.title ? n.title + ': ' : '') + n.body)}, 'Note copied')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Copy</button>
+            <button type="button" onclick="copyNoteById('${n.id}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Copy</button>
             <button type="button" onclick="deleteNote('${n.id}')" class="text-[11px] font-semibold text-rose-500 hover:text-rose-700">Delete</button>
           </div>
         </div>
@@ -1161,32 +1458,42 @@
     }
 
     // ------------------------------------------------------------
-    // 5. INTERACTIVE HANDLERS (EXPOSED TO WINDOW)
+    // 5. INTERACTIVE HANDLERS
     // ------------------------------------------------------------
-    window.switchTab = (tabName) => {
+    function switchTab(tabName) {
       activeTab = tabName;
       renderTabs();
-    };
+    }
 
-    window.selectDay = (dayId) => {
+    function selectDay(dayId) {
       activeDayId = dayId;
       renderSchedule();
-    };
+    }
 
-    window.toggleQuickGlance = () => {
+    function toggleQuickGlance() {
       document.getElementById('quickGlanceDrawer').classList.toggle('hidden');
-    };
+    }
 
-    window.copyText = copyText;
-    window.copyCurrentBusNo = () => copyText(appState.bus.vehicleNo, `Bus No. ${appState.bus.vehicleNo} copied`);
-    window.copyCurrentDriverPhone = () => copyText(appState.bus.driverPhone, 'Driver phone copied');
+    function copyCurrentBusNo() {
+      copyText(appState.bus.vehicleNo, `Bus No. ${appState.bus.vehicleNo} copied`);
+    }
 
-    window.closeModal = (id) => {
+    function copyCurrentDriverPhone() {
+      copyText(appState.bus.driverPhone, 'Driver phone copied');
+    }
+
+    function copyNoteById(id) {
+      const note = appState.notes.find((n) => n.id === id);
+      if (!note) return;
+      copyText((note.title ? note.title + ': ' : '') + note.body, 'Note copied');
+    }
+
+    function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
-    };
+      if (id === 'backupModal') resetResetButton();
+    }
 
-    // Edit Bus Modal
-    window.openBusModal = () => {
+    function openBusModal() {
       const b = appState.bus;
       document.getElementById('busDayLabel').value = b.dayLabel;
       document.getElementById('busDepartTime').value = b.departTime;
@@ -1197,9 +1504,9 @@
       document.getElementById('busDriverName').value = b.driverName;
       document.getElementById('busDriverPhone').value = b.driverPhone;
       document.getElementById('busModal').classList.remove('hidden');
-    };
+    }
 
-    window.saveBusDetails = (e) => {
+    function saveBusDetails(e) {
       e.preventDefault();
       appState.bus = {
         dayLabel: document.getElementById('busDayLabel').value.trim(),
@@ -1213,21 +1520,20 @@
       };
       renderBusBanner();
       persistState();
-      window.closeModal('busModal');
+      closeModal('busModal');
       showToast('Morning bus updated');
-    };
+    }
 
-    // Add Custom Schedule Session
-    window.openSessionModal = () => {
+    function openSessionModal() {
       const day = BASE_DAYS.find((d) => d.id === activeDayId);
       document.getElementById('sessionModalDayLabel').textContent = day ? `${day.dow}, ${day.short}` : 'Selected Day';
       document.getElementById('sessTime').value = '';
       document.getElementById('sessTitle').value = '';
       document.getElementById('sessDesc').value = '';
       document.getElementById('sessionModal').classList.remove('hidden');
-    };
+    }
 
-    window.saveCustomSession = (e) => {
+    function saveCustomSession(e) {
       e.preventDefault();
       const item = {
         id: 'cs-' + Date.now(),
@@ -1242,28 +1548,27 @@
       appState.customSessions[activeDayId].push(item);
       renderSchedule();
       persistState();
-      window.closeModal('sessionModal');
+      closeModal('sessionModal');
       showToast('Session added to schedule');
-    };
+    }
 
-    window.deleteCustomSession = (dayId, sessId) => {
+    function deleteCustomSession(dayId, sessId) {
       if (!appState.customSessions[dayId]) return;
       appState.customSessions[dayId] = appState.customSessions[dayId].filter((s) => s.id !== sessId);
       renderSchedule();
       persistState();
       showToast('Custom slot removed');
-    };
+    }
 
-    // Tasks Handlers
-    window.toggleTask = (id) => {
+    function toggleTask(id) {
       const task = appState.tasks.find((t) => t.id === id);
       if (!task) return;
       task.done = !task.done;
       renderChecklists();
       persistState();
-    };
+    }
 
-    window.handleAddTask = (e) => {
+    function handleAddTask(e) {
       e.preventDefault();
       const input = document.getElementById('newTaskInput');
       const group = document.getElementById('newTaskGroup').value;
@@ -1280,25 +1585,24 @@
       renderChecklists();
       persistState();
       showToast('Task added');
-    };
+    }
 
-    window.deleteTask = (id) => {
+    function deleteTask(id) {
       appState.tasks = appState.tasks.filter((t) => t.id !== id);
       renderChecklists();
       persistState();
       showToast('Task removed');
-    };
+    }
 
-    // Readings Handlers
-    window.toggleReading = (id) => {
+    function toggleReading(id) {
       const item = appState.readings.find((r) => r.id === id);
       if (!item) return;
       item.done = !item.done;
       renderReadings();
       persistState();
-    };
+    }
 
-    window.handleAddReading = (e) => {
+    function handleAddReading(e) {
       e.preventDefault();
       const course = document.getElementById('newReadingCourse').value;
       const input = document.getElementById('newReadingTitle');
@@ -1315,17 +1619,16 @@
       renderReadings();
       persistState();
       showToast('Reading added');
-    };
+    }
 
-    window.deleteReading = (id) => {
+    function deleteReading(id) {
       appState.readings = appState.readings.filter((r) => r.id !== id);
       renderReadings();
       persistState();
       showToast('Reading removed');
-    };
+    }
 
-    // Notes Handlers
-    window.handleAddNote = (e) => {
+    function handleAddNote(e) {
       e.preventDefault();
       const category = document.getElementById('noteCategory').value;
       const titleEl = document.getElementById('noteTitle');
@@ -1349,31 +1652,31 @@
       renderNotes();
       persistState();
       showToast('Note saved');
-    };
+    }
 
-    window.deleteNote = (id) => {
+    function deleteNote(id) {
       appState.notes = appState.notes.filter((n) => n.id !== id);
       renderNotes();
       persistState();
       showToast('Note deleted');
-    };
+    }
 
-    // Backup & Restore Modal
-    window.openBackupModal = () => {
+    function openBackupModal() {
+      resetResetButton();
       document.getElementById('restoreJsonInput').value = '';
       document.getElementById('backupStatusDesc').textContent = cloudSyncActive
         ? 'Cloud Sync is active right now — your edits save automatically. You can also copy a JSON backup snapshot anytime.'
         : localSaveAvailable
-          ? 'Your checkboxes, bus edits, custom classes & notes auto-save on this device automatically. Use Backup / Restore below only if you want to move edits to another device.'
-          : 'Copy a backup code before refreshing or switching devices, and paste it below to restore.';
+          ? 'Your checkboxes, bus edits, custom classes & notes auto-save on this device automatically. Use Backup / Restore below to move edits to another device.'
+          : 'Copy a backup code before switching devices, and paste it below to restore.';
       document.getElementById('backupModal').classList.remove('hidden');
-    };
+    }
 
-    window.copyBackupJSON = () => {
+    function copyBackupJSON() {
       copyText(JSON.stringify(appState), 'Backup JSON copied! Paste in Notes/WhatsApp');
-    };
+    }
 
-    window.restoreFromJSON = () => {
+    function restoreFromJSON() {
       const raw = document.getElementById('restoreJsonInput').value.trim();
       if (!raw) {
         showToast('Paste a backup JSON first');
@@ -1384,20 +1687,34 @@
         appState = mergeWithDefaults(parsed);
         renderAll();
         persistState();
-        window.closeModal('backupModal');
+        closeModal('backupModal');
         showToast('Backup restored successfully!');
       } catch (err) {
         showToast('Invalid backup JSON format');
       }
-    };
+    }
 
-    window.resetToDefaults = () => {
+    function resetResetButton() {
+      resetConfirmPending = false;
+      clearTimeout(resetConfirmTimer);
+      const btn = document.getElementById('resetBtn');
+      if (btn) btn.textContent = 'Reset Default';
+    }
+
+    function handleResetClick() {
+      const btn = document.getElementById('resetBtn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = 'Tap Again to Confirm';
+        resetConfirmTimer = setTimeout(resetResetButton, 3500);
+        return;
+      }
       appState = getDefaultState();
       renderAll();
       persistState();
-      window.closeModal('backupModal');
+      closeModal('backupModal');
       showToast('Reset to default schedule');
-    };
+    }
 
     // Boot App
     loadLocalState();
