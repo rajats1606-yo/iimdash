@@ -1515,8 +1515,8 @@
     // ------------------------------------------------------------
     function cleanJsonInput(raw) {
       let text = String(raw || '').trim();
-      // Strip accidental markdown ```json ... ``` fences from chat copy-paste
-      text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      // Strip accidental markdown code fences from chat copy-paste
+      text = text.replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/i, '').trim();
       return text;
     }
 
@@ -1678,7 +1678,7 @@
         if (count) changes.push(`${count} Course${count > 1 ? 's' : ''}`);
       }
 
-      // 6. Legacy `tasks` patch compatibility: route into Quick Notes so nothing is silently lost
+      // 6. Legacy tasks patch compatibility: route into Quick Notes so nothing is silently lost
       if (Array.isArray(patch.tasks)) {
         let added = 0;
         const now = new Date();
@@ -1921,4 +1921,848 @@
       const dividerHtml = activeDays.length && doneDays.length
         ? `<div class="shrink-0 flex flex-col items-center justify-center px-1 select-none" aria-hidden="true">
              <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Done</span>
-             <div class="
+             <div class="w-px h-5 bg-slate-300"></div>
+           </div>`
+        : '';
+
+      container.innerHTML =
+        activeDays.map((d) => buildPill(d, false)).join('') +
+        dividerHtml +
+        doneDays.map((d) => buildPill(d, true)).join('');
+    }
+
+    function getTagBadgeClasses(tag) {
+      switch (tag) {
+        case 'Important': return 'bg-rose-100 text-rose-800 border-rose-200';
+        case 'Transport': return 'bg-amber-100 text-amber-900 border-amber-200';
+        case 'Class': return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        case 'Meal / Break': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function renderSourceChip(sourceId, sourceText, sourceNote) {
+      const docs = getAllSourceDocs();
+      if (sourceId && docs[sourceId]) {
+        const doc = docs[sourceId];
+        const encodedNote = encodeURIComponent(sourceNote || '');
+        return `
+          <button
+            type="button"
+            onclick="openSourceModal('${escapeHtml(sourceId)}', '${encodedNote}')"
+            class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[10px] font-semibold text-slate-600 hover:text-indigo-700 transition-colors max-w-full text-left"
+            title="Tap to view source email / PDF proof"
+          >
+            <span class="shrink-0">📄</span>
+            <span class="truncate">${escapeHtml(doc.short)}</span>
+          </button>
+        `;
+      }
+      if (sourceText) {
+        return `
+          <span class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-600 max-w-full">
+            <span class="shrink-0">📌</span>
+            <span class="truncate">Source: ${escapeHtml(sourceText)}</span>
+          </span>
+        `;
+      }
+      return '';
+    }
+
+    function renderSchedule() {
+      renderDayPills();
+      const allDays = getAllDays();
+      const day = allDays.find((d) => d.id === activeDayId) || allDays[1] || allDays[0];
+      const patch = (appState.dayPatches && appState.dayPatches[day.id]) || {};
+      const done = isDayDone(day);
+      const today = isDayToday(day);
+
+      document.getElementById('activeDayTitle').textContent = patch.title || day.title;
+      document.getElementById('activeDayTag').textContent = patch.tag || day.tag;
+      document.getElementById('activeDaySubtitle').textContent = patch.subtitle || day.subtitle;
+
+      const statusBadge = document.getElementById('activeDayStatusBadge');
+      if (statusBadge) {
+        if (done) {
+          statusBadge.textContent = '✓ Completed Day';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+        } else if (today) {
+          statusBadge.textContent = '● Today';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        } else {
+          statusBadge.className = 'hidden';
+        }
+      }
+
+      const toggleBtn = document.getElementById('toggleDayDoneBtn');
+      if (toggleBtn) {
+        if (done) {
+          toggleBtn.textContent = 'Reopen Day';
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 text-xs font-bold transition-colors';
+        } else {
+          toggleBtn.textContent = '✓ Mark Done';
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-colors';
+        }
+      }
+
+      const baseItems = Array.isArray(patch.replaceItems) ? patch.replaceItems : (day.items || []);
+      const patchedAdded = Array.isArray(patch.addedItems) ? patch.addedItems : [];
+      const customItems = (appState.customSessions[day.id] || []).map((item) => ({ ...item, isCustom: true }));
+      const allItems = [...baseItems, ...patchedAdded, ...customItems];
+
+      const timeline = document.getElementById('scheduleTimeline');
+      timeline.innerHTML = allItems.map((item) => `
+        <div class="p-4 sm:px-5 flex items-start justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 min-w-0 flex-1">
+            <div class="sm:w-36 shrink-0 flex items-center sm:flex-col sm:items-start gap-2 sm:gap-1">
+              <span class="text-xs font-extrabold text-slate-900 font-mono">${escapeHtml(item.time)}</span>
+              <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${getTagBadgeClasses(item.tag)}">${escapeHtml(item.tag)}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-900">${escapeHtml(item.title)}</p>
+              ${item.desc ? `<p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</p>` : ''}
+              ${renderSourceChip(item.sourceId, item.sourceText || (item.isCustom ? 'Added manually on phone' : ''), item.sourceNote)}
+            </div>
+          </div>
+          ${item.isCustom ? `
+            <button
+              type="button"
+              onclick="deleteCustomSession('${escapeHtml(day.id)}', '${escapeHtml(item.id)}')"
+              class="no-print shrink-0 p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+              title="Delete custom slot"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function getCourseThemeClasses(theme) {
+      const themes = {
+        emerald: { card: 'border-emerald-200 bg-emerald-50/50', badge: 'bg-emerald-600 text-white', btn: 'border-emerald-200 text-emerald-800' },
+        slate:   { card: 'border-slate-200 bg-slate-50/70', badge: 'bg-slate-800 text-white', btn: 'border-slate-200 text-slate-700' },
+        amber:   { card: 'border-amber-200 bg-amber-50/50', badge: 'bg-amber-600 text-white', btn: 'border-amber-200 text-amber-900' },
+        indigo:  { card: 'border-indigo-200 bg-indigo-50/50', badge: 'bg-indigo-600 text-white', btn: 'border-indigo-200 text-indigo-800' },
+        pink:    { card: 'border-pink-200 bg-pink-50/50', badge: 'bg-pink-600 text-white', btn: 'border-pink-200 text-pink-800' },
+        cyan:    { card: 'border-cyan-200 bg-cyan-50/50', badge: 'bg-cyan-600 text-white', btn: 'border-cyan-200 text-cyan-800' }
+      };
+      return themes[theme] || themes.slate;
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById('coursesGrid');
+      if (!grid) return;
+      const docs = getAllSourceDocs();
+      grid.innerHTML = getEffectiveCourses().map((c) => {
+        const th = getCourseThemeClasses(c.theme);
+        const doc = docs[c.sourceId];
+        const btnLabel = c.sourceLabel || (doc ? doc.short : 'Course Info');
+        return `
+          <div class="p-3.5 rounded-xl border ${th.card} flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md ${th.badge} font-mono text-[10px] font-bold">${escapeHtml(c.code)}</span>
+                ${c.faculty ? `<span class="text-[10px] font-semibold text-slate-600 truncate">${escapeHtml(c.faculty)}</span>` : ''}
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(c.name)}</h3>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(c.desc)}</p>
+            </div>
+            ${doc ? `
+              <button type="button" onclick="openSourceModal('${escapeHtml(c.sourceId)}')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border ${th.btn} text-[10px] font-semibold transition-colors">
+                📄 ${escapeHtml(btnLabel)}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReadings() {
+      const container = document.getElementById('readingsList');
+      const doneCount = appState.readings.filter((r) => r.done).length;
+      document.getElementById('readingsCountPill').textContent = `${doneCount}/${appState.readings.length} read`;
+
+      container.innerHTML = appState.readings.map((item) => `
+        <div class="px-4 sm:px-5 py-3 flex items-start justify-between gap-3 hover:bg-slate-50 transition-colors">
+          <div class="flex items-start gap-3 flex-1 min-w-0">
+            <input
+              type="checkbox"
+              id="rd-${escapeHtml(item.id)}"
+              ${item.done ? 'checked' : ''}
+              onchange="toggleReading('${escapeHtml(item.id)}')"
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500 cursor-pointer shrink-0"
+            />
+            <div class="min-w-0 flex-1">
+              <label for="rd-${escapeHtml(item.id)}" class="block cursor-pointer">
+                <span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold mr-1.5">${escapeHtml(item.course)}</span>
+                <span class="text-xs sm:text-sm ${item.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(item.title)}</span>
+              </label>
+              ${renderSourceChip(item.sourceId, item.custom && !item.sourceId ? 'Added manually on phone' : '', item.sourceNote)}
+            </div>
+          </div>
+          ${item.custom ? `
+            <button
+              type="button"
+              onclick="deleteReading('${escapeHtml(item.id)}')"
+              class="no-print shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+              title="Remove item"
+            >✕</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderSourceDirectory() {
+      const container = document.getElementById('sourceDirectoryList');
+      if (!container) return;
+      container.innerHTML = Object.values(getAllSourceDocs()).map((doc) => `
+        <button
+          type="button"
+          onclick="openSourceModal('${escapeHtml(doc.id)}')"
+          class="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-indigo-50/50 transition-colors flex items-start justify-between gap-3"
+        >
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-slate-900">📄 ${escapeHtml(doc.title)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(doc.sender)} • ${escapeHtml(doc.date)}</p>
+            <p class="text-[11px] font-mono text-indigo-700 mt-0.5 truncate">${escapeHtml(doc.subject)}</p>
+          </div>
+          <span class="no-print shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">View Proof</span>
+        </button>
+      `).join('');
+    }
+
+    function renderNotes() {
+      const container = document.getElementById('notesList');
+      document.getElementById('notesBadge').textContent = appState.notes.length;
+
+      if (!appState.notes.length) {
+        container.innerHTML = `
+          <div class="sm:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+            No notes yet. Add quick classroom tips, group mates, or bus updates above.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.notes.map((n) => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-3 print-card">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold">${escapeHtml(n.category)}</span>
+              <span class="text-[10px] text-slate-400 font-medium">${escapeHtml(n.createdAt)}</span>
+            </div>
+            ${n.title ? `<h4 class="text-sm font-bold text-slate-900 mb-1">${escapeHtml(n.title)}</h4>` : ''}
+            <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body)}</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 no-print">
+            <button type="button" onclick="copyNoteById('${escapeHtml(n.id)}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Copy</button>
+            <button type="button" onclick="deleteNote('${escapeHtml(n.id)}')" class="text-[11px] font-semibold text-rose-500 hover:text-rose-700">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.main-tab').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        btn.className = 'main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ' + (
+          isCurrent
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        );
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${activeTab}`);
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderBusBanner();
+      renderSchedule();
+      renderCourses();
+      renderReadings();
+      renderNotes();
+      renderSourceDirectory();
+    }
+
+    // ------------------------------------------------------------
+    // 6. INTERACTIVE HANDLERS
+    // ------------------------------------------------------------
+    function toggleQuickGlance() {
+      const drawer = document.getElementById('quickGlanceDrawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function openCurrentBusSource() {
+      openSourceModal(appState.bus.sourceId || 'route3_bus');
+    }
+
+    function openSourceModal(sourceId, clauseNote = '') {
+      const doc = getAllSourceDocs()[sourceId];
+      if (!doc) return;
+      let decodedNote = clauseNote || '';
+      try {
+        decodedNote = decodeURIComponent(decodedNote);
+      } catch (err) {
+        // Keep raw string if not URI-encoded
+      }
+      activeSourceSubject = doc.subject;
+      document.getElementById('sourceModalTitle').textContent = doc.title;
+      document.getElementById('sourceModalSender').textContent = doc.sender;
+      document.getElementById('sourceModalDate').textContent = doc.date;
+      document.getElementById('sourceModalSubject').textContent = doc.subject;
+      document.getElementById('sourceModalQuote').textContent = doc.quote;
+
+      const clauseWrap = document.getElementById('sourceModalClauseWrap');
+      const clauseEl = document.getElementById('sourceModalClause');
+      if (decodedNote && decodedNote.trim()) {
+        clauseEl.textContent = decodedNote.trim();
+        clauseWrap.classList.remove('hidden');
+      } else {
+        clauseWrap.classList.add('hidden');
+      }
+      document.getElementById('sourceModal').classList.remove('hidden');
+    }
+
+    function copyCurrentSourceSubject() {
+      if (!activeSourceSubject) return;
+      copyText(activeSourceSubject, 'Email subject copied — paste in Gmail search!');
+    }
+
+    function switchTab(tabName) {
+      const validTabs = ['schedule', 'courses', 'notes', 'info'];
+      activeTab = validTabs.includes(tabName) ? tabName : 'schedule';
+      renderTabs();
+    }
+
+    function selectDay(dayId) {
+      activeDayId = dayId;
+      renderSchedule();
+    }
+
+    function toggleActiveDayDone() {
+      const day = getAllDays().find((d) => d.id === activeDayId);
+      if (!day) return;
+      const nextDone = !isDayDone(day);
+      if (!appState.dayStatusOverrides || typeof appState.dayStatusOverrides !== 'object') {
+        appState.dayStatusOverrides = {};
+      }
+      appState.dayStatusOverrides[day.id] = nextDone;
+      renderSchedule();
+      persistState();
+      showToast(nextDone ? `${day.short} marked done • Moved to right` : `${day.short} reopened`);
+    }
+
+    function copyCurrentBusNo() {
+      copyText(appState.bus.vehicleNo, `Bus No. ${appState.bus.vehicleNo} copied`);
+    }
+
+    function copyCurrentDriverPhone() {
+      copyText(appState.bus.driverPhone, 'Driver phone copied');
+    }
+
+    function copyNoteById(id) {
+      const note = appState.notes.find((n) => n.id === id);
+      if (!note) return;
+      copyText((note.title ? note.title + ': ' : '') + note.body, 'Note copied');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'backupModal') resetResetButton();
+    }
+
+    function openBusModal() {
+      const b = appState.bus;
+      document.getElementById('busDayLabel').value = b.dayLabel;
+      document.getElementById('busDepartTime').value = b.departTime;
+      document.getElementById('busReportTime').value = b.reportTime;
+      document.getElementById('busRouteLabel').value = b.routeLabel;
+      document.getElementById('busVehicleNo').value = b.vehicleNo;
+      document.getElementById('busPickupPoint').value = b.pickupPoint;
+      document.getElementById('busDriverName').value = b.driverName;
+      document.getElementById('busDriverPhone').value = b.driverPhone;
+      document.getElementById('busModal').classList.remove('hidden');
+    }
+
+    function saveBusDetails(e) {
+      e.preventDefault();
+      appState.bus = {
+        ...appState.bus,
+        dayLabel: document.getElementById('busDayLabel').value.trim(),
+        departTime: document.getElementById('busDepartTime').value.trim(),
+        reportTime: document.getElementById('busReportTime').value.trim(),
+        routeLabel: document.getElementById('busRouteLabel').value.trim(),
+        vehicleNo: document.getElementById('busVehicleNo').value.trim(),
+        pickupPoint: document.getElementById('busPickupPoint').value.trim(),
+        driverName: document.getElementById('busDriverName').value.trim(),
+        driverPhone: document.getElementById('busDriverPhone').value.trim()
+      };
+      renderBusBanner();
+      persistState();
+      closeModal('busModal');
+      showToast('Morning bus updated');
+    }
+
+    function openSessionModal() {
+      const day = getAllDays().find((d) => d.id === activeDayId);
+      document.getElementById('sessionModalDayLabel').textContent = day ? `${day.dow}, ${day.short}` : 'Selected Day';
+      document.getElementById('sessTime').value = '';
+      document.getElementById('sessTitle').value = '';
+      document.getElementById('sessDesc').value = '';
+      document.getElementById('sessSource').value = '';
+      document.getElementById('sessionModal').classList.remove('hidden');
+    }
+
+    function saveCustomSession(e) {
+      e.preventDefault();
+      const item = {
+        id: 'cs-' + Date.now(),
+        time: document.getElementById('sessTime').value.trim(),
+        tag: document.getElementById('sessTag').value,
+        title: document.getElementById('sessTitle').value.trim(),
+        desc: document.getElementById('sessDesc').value.trim(),
+        sourceText: document.getElementById('sessSource').value.trim()
+      };
+      if (!appState.customSessions[activeDayId]) {
+        appState.customSessions[activeDayId] = [];
+      }
+      appState.customSessions[activeDayId].push(item);
+      renderSchedule();
+      persistState();
+      closeModal('sessionModal');
+      showToast('Session added to schedule');
+    }
+
+    function deleteCustomSession(dayId, sessId) {
+      if (!appState.customSessions[dayId]) return;
+      appState.customSessions[dayId] = appState.customSessions[dayId].filter((s) => s.id !== sessId);
+      renderSchedule();
+      persistState();
+      showToast('Custom slot removed');
+    }
+
+    function toggleReading(id) {
+      const item = appState.readings.find((r) => r.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      renderReadings();
+      persistState();
+    }
+
+    function handleAddReading(e) {
+      e.preventDefault();
+      const course = document.getElementById('newReadingCourse').value;
+      const input = document.getElementById('newReadingTitle');
+      const title = input.value.trim();
+      if (!title) return;
+      appState.readings.push({
+        id: 'r-' + Date.now(),
+        course,
+        title,
+        done: false,
+        custom: true
+      });
+      input.value = '';
+      renderReadings();
+      persistState();
+      showToast('Reading added');
+    }
+
+    function deleteReading(id) {
+      appState.readings = appState.readings.filter((r) => r.id !== id);
+      renderReadings();
+      persistState();
+      showToast('Reading removed');
+    }
+
+    function handleAddNote(e) {
+      e.preventDefault();
+      const category = document.getElementById('noteCategory').value;
+      const titleEl = document.getElementById('noteTitle');
+      const bodyEl = document.getElementById('noteBody');
+      const body = bodyEl.value.trim();
+      if (!body) return;
+
+      const now = new Date();
+      const stamp = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' +
+        now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+      appState.notes.unshift({
+        id: 'n-' + Date.now(),
+        category,
+        title: titleEl.value.trim(),
+        body,
+        createdAt: stamp
+      });
+      titleEl.value = '';
+      bodyEl.value = '';
+      renderNotes();
+      persistState();
+      showToast('Note saved');
+    }
+
+    function deleteNote(id) {
+      appState.notes = appState.notes.filter((n) => n.id !== id);
+      renderNotes();
+      persistState();
+      showToast('Note deleted');
+    }
+
+    function openBackupModal() {
+      resetResetButton();
+      document.getElementById('restoreJsonInput').value = '';
+      document.getElementById('backupStatusDesc').textContent = cloudSyncActive
+        ? 'Cloud Sync is active right now — your edits save automatically. You can also copy a JSON backup snapshot anytime.'
+        : localSaveAvailable
+          ? 'Your reading progress, bus edits, patched timetables & notes auto-save on this device automatically. Use Backup / Restore below to move edits to another device.'
+          : 'Copy a backup code before switching devices, and paste it below to restore.';
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function copyBackupJSON() {
+      copyText(JSON.stringify(appState), 'Backup JSON copied! Paste in Notes/WhatsApp');
+    }
+
+    function restoreFromJSON() {
+      const raw = cleanJsonInput(document.getElementById('restoreJsonInput').value);
+      if (!raw) {
+        showToast('Paste a backup JSON first');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        appState = mergeWithDefaults(parsed);
+        renderAll();
+        persistState();
+        closeModal('backupModal');
+        showToast('Backup restored successfully!');
+      } catch (err) {
+        showToast('Invalid backup JSON format');
+      }
+    }
+
+    function resetResetButton() {
+      resetConfirmPending = false;
+      clearTimeout(resetConfirmTimer);
+      const btn = document.getElementById('resetBtn');
+      if (btn) btn.textContent = 'Reset Default';
+    }
+
+    function handleResetClick() {
+      const btn = document.getElementById('resetBtn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = 'Tap Again to Confirm';
+        resetConfirmTimer = setTimeout(resetResetButton, 3500);
+        return;
+      }
+      appState = getDefaultState();
+      undoSnapshot = null;
+      if (localSaveAvailable) {
+        window.localStorage.removeItem(UNDO_STORAGE_KEY);
+      }
+      renderAll();
+      persistState();
+      closeModal('backupModal');
+      showToast('Reset to default schedule');
+    }
+
+    // ------------------------------------------------------------
+    // 7. GLOBAL SEARCH ENGINE (INSTANT ACROSS ALL TABS & SOURCES)
+    // ------------------------------------------------------------
+    let lastSearchResults = [];
+
+    const STATIC_SEARCH_ENTRIES = [
+      {
+        category: 'Quick ID',
+        badgeClass: 'bg-slate-900 text-white',
+        title: 'Roll Number: EPGP/19/338',
+        detail: 'Section D / D2 • Weekend Batch • Phase V Classroom (Tap to copy)',
+        action: { type: 'quickid', copyValue: 'EPGP/19/338', copyMsg: 'Roll No. copied' }
+      },
+      {
+        category: 'Quick ID',
+        badgeClass: 'bg-slate-900 text-white',
+        title: 'Application Number: EPGP191542',
+        detail: 'Rajat Hariom Sharma • Admission Offer Letter reference (Tap to copy)',
+        action: { type: 'quickid', copyValue: 'EPGP191542', copyMsg: 'Application No. copied' }
+      },
+      {
+        category: 'Quick ID',
+        badgeClass: 'bg-slate-900 text-white',
+        title: 'IIMK Email & LMS ID: eil26rajat@iimk.ac.in',
+        detail: 'Official IIMK Gmail & LMS login username (Tap to copy)',
+        action: { type: 'quickid', copyValue: 'eil26rajat@iimk.ac.in', copyMsg: 'IIMK Email copied' }
+      },
+      {
+        category: 'Contact',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: 'Ms. Reshma U K (Section D Co-ordinator)',
+        detail: 'Phone: 0495-2809492 • Email: coresectiond@iimk.ac.in',
+        action: { type: 'tab', tab: 'info' }
+      },
+      {
+        category: 'Contact',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: 'EPGP Transport & General Office',
+        detail: 'Phones: 0495-2809492 / +91-495-2809418 • Kunnamangalam Campus',
+        action: { type: 'tab', tab: 'info' }
+      },
+      {
+        category: 'Contact',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: 'LMS / Email Password Help: epgp1@iimk.ac.in',
+        detail: 'CC coresectiond@iimk.ac.in for LMS or Gmail login resets',
+        action: { type: 'tab', tab: 'info' }
+      },
+      {
+        category: 'Stay & Travel',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        title: 'Hotel Maharani & IndiGo Flights (6E-2601 / 6E-153 / 6E-5069)',
+        detail: 'Stay Dec 14–22 (~200m to Hotel Span) • BOM↔CCJ via BLR T1 • 15 kg check-in',
+        action: { type: 'tab', tab: 'info' }
+      }
+    ];
+
+    function buildSearchIndex() {
+      const entries = [...STATIC_SEARCH_ENTRIES];
+      const docs = getAllSourceDocs();
+
+      // 1. Morning Bus Info
+      const b = appState.bus || {};
+      entries.push({
+        category: 'Bus Info',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        title: `${b.dayLabel || ''} Bus • ${b.departTime || ''} (${b.vehicleNo || ''})`,
+        detail: `${b.routeLabel || ''} • Report ${b.reportTime || ''} at ${b.pickupPoint || ''} • Driver ${b.driverName || ''} (${b.driverPhone || ''})`,
+        action: { type: 'bus' }
+      });
+
+      // 2. All Daily Schedules (active + completed + patched + custom)
+      getAllDays().forEach((day) => {
+        const patch = (appState.dayPatches && appState.dayPatches[day.id]) || {};
+        const done = isDayDone(day);
+        const dayLabel = `${day.dow}, ${day.short}${done ? ' (Done)' : ''}`;
+        const baseItems = Array.isArray(patch.replaceItems) ? patch.replaceItems : (day.items || []);
+        const patchedAdded = Array.isArray(patch.addedItems) ? patch.addedItems : [];
+        const customItems = appState.customSessions[day.id] || [];
+        const allItems = [...baseItems, ...patchedAdded, ...customItems];
+
+        allItems.forEach((item) => {
+          const srcShort = item.sourceId && docs[item.sourceId] ? docs[item.sourceId].short : (item.sourceText || '');
+          entries.push({
+            category: `Schedule • ${dayLabel}`,
+            badgeClass: done ? 'bg-slate-200 text-slate-600' : 'bg-indigo-100 text-indigo-800',
+            title: `${item.time} — ${item.title}`,
+            detail: [item.desc, item.tag, srcShort, item.sourceNote].filter(Boolean).join(' • '),
+            action: { type: 'schedule', dayId: day.id, dayShort: day.short }
+          });
+        });
+      });
+
+      // 3. Q1 Courses
+      getEffectiveCourses().forEach((c) => {
+        entries.push({
+          category: 'Q1 Course',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          title: `${c.code} — ${c.name}`,
+          detail: [c.faculty, c.desc].filter(Boolean).join(' • '),
+          action: { type: 'tab', tab: 'courses' }
+        });
+      });
+
+      // 4. Cases & Readings
+      appState.readings.forEach((r) => {
+        entries.push({
+          category: `Reading • ${r.course}${r.done ? ' ✓' : ''}`,
+          badgeClass: 'bg-pink-100 text-pink-800',
+          title: r.title,
+          detail: [r.done ? 'Read' : 'Unread', r.sourceNote].filter(Boolean).join(' • '),
+          action: { type: 'tab', tab: 'courses' }
+        });
+      });
+
+      // 5. Quick Notes
+      appState.notes.forEach((n) => {
+        entries.push({
+          category: `Note • ${n.category}`,
+          badgeClass: 'bg-amber-100 text-amber-900',
+          title: n.title || `${n.category} Note (${n.createdAt})`,
+          detail: n.body,
+          action: { type: 'tab', tab: 'notes' }
+        });
+      });
+
+      // 6. Official Source Documents
+      Object.values(docs).forEach((doc) => {
+        entries.push({
+          category: 'Source Proof',
+          badgeClass: 'bg-slate-200 text-slate-800',
+          title: `📄 ${doc.title}`,
+          detail: `${doc.sender} • ${doc.date} • ${doc.subject} • ${doc.quote}`,
+          action: { type: 'source', sourceId: doc.id }
+        });
+      });
+
+      return entries;
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightSearchTerms(text, terms) {
+      const str = String(text || '');
+      if (!terms.length) return escapeHtml(str);
+      const pattern = new RegExp(`(${terms.map(escapeRegex).join('|')})`, 'ig');
+      const parts = str.split(pattern);
+      return parts.map((part, idx) =>
+        idx % 2 === 1
+          ? `<mark class="bg-amber-200/90 text-slate-950 rounded px-0.5">${escapeHtml(part)}</mark>`
+          : escapeHtml(part)
+      ).join('');
+    }
+
+    function openSearchModal(initialQuery = '') {
+      const modal = document.getElementById('searchModal');
+      const input = document.getElementById('globalSearchInput');
+      if (!modal || !input) return;
+      if (initialQuery) input.value = initialQuery;
+      modal.classList.remove('hidden');
+      runGlobalSearch();
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 30);
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      if (!input) return;
+      input.value = '';
+      runGlobalSearch();
+      input.focus();
+    }
+
+    function setSearchQuickQuery(q) {
+      const input = document.getElementById('globalSearchInput');
+      if (!input) return;
+      input.value = q;
+      runGlobalSearch();
+      input.focus();
+    }
+
+    function runGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const countEl = document.getElementById('searchMatchCount');
+      const resultsEl = document.getElementById('globalSearchResults');
+      if (!input || !resultsEl) return;
+
+      const raw = input.value.trim();
+      if (clearBtn) clearBtn.classList.toggle('hidden', !raw);
+
+      const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) {
+        lastSearchResults = [];
+        if (countEl) countEl.textContent = 'Type to search everything';
+        resultsEl.innerHTML = `
+          <div class="p-6 text-center space-y-1.5">
+            <p class="text-xs font-bold text-slate-700">Instant Search Across Your Entire Dashboard</p>
+            <p class="text-[11px] text-slate-500">Searches all days (including completed days), courses, readings, quick notes, bus details, contacts & source PDFs.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const allEntries = buildSearchIndex();
+      const matches = allEntries.filter((entry) => {
+        const haystack = `${entry.category} ${entry.title} ${entry.detail}`.toLowerCase();
+        return terms.every((t) => haystack.includes(t));
+      });
+
+      lastSearchResults = matches;
+      if (countEl) countEl.textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'}`;
+
+      if (!matches.length) {
+        resultsEl.innerHTML = `
+          <div class="p-6 text-center space-y-1">
+            <p class="text-xs font-bold text-slate-700">No matches for "${escapeHtml(raw)}"</p>
+            <p class="text-[11px] text-slate-500">Try a shorter keyword like a course code, faculty name, date, or phone number.</p>
+          </div>
+        `;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.slice(0, 40).map((item, idx) => `
+        <button
+          type="button"
+          onclick="handleSearchResultClick(${idx})"
+          class="w-full text-left px-4 py-3 hover:bg-indigo-50/60 transition-colors flex items-start justify-between gap-3"
+        >
+          <div class="min-w-0 flex-1 space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${item.badgeClass}">${escapeHtml(item.category)}</span>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${highlightSearchTerms(item.title, terms)}</p>
+            ${item.detail ? `<p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">${highlightSearchTerms(item.detail, terms)}</p>` : ''}
+          </div>
+          <span class="shrink-0 text-xs font-bold text-indigo-600 mt-1">→</span>
+        </button>
+      `).join('');
+    }
+
+    function handleSearchResultClick(idx) {
+      const item = lastSearchResults[idx];
+      if (!item || !item.action) return;
+      const act = item.action;
+      closeModal('searchModal');
+
+      if (act.type === 'schedule') {
+        activeDayId = act.dayId;
+        activeTab = 'schedule';
+        renderTabs();
+        renderSchedule();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Opened ${act.dayShort}`);
+      } else if (act.type === 'tab') {
+        switchTab(act.tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (act.type === 'source') {
+        openSourceModal(act.sourceId);
+      } else if (act.type === 'bus') {
+        const footer = document.querySelector('footer');
+        if (footer) footer.scrollIntoView({ behavior: 'smooth' });
+      } else if (act.type === 'quickid') {
+        const drawer = document.getElementById('quickGlanceDrawer');
+        if (drawer) drawer.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (act.copyValue) copyText(act.copyValue, act.copyMsg || 'Copied');
+      }
+    }
+
+    // Keyboard shortcuts: '/' to open search, 'Escape' to close active modals
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+      if (e.key === 'Escape') {
+        ['searchModal', 'pasteUpdateModal', 'busModal', 'sessionModal', 'backupModal', 'sourceModal'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) closeModal(id);
+        });
+      } else if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        openSearchModal();
+      }
+    });
+
+    // Boot App
+    loadLocalState();
+    activeDayId = getInitialActiveDayId();
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
