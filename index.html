@@ -172,6 +172,9 @@
       <button type="button" data-tab="schedule" onclick="switchTab('schedule')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
         Daily Schedule
       </button>
+      <button type="button" data-tab="checklists" onclick="switchTab('checklists')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+        Checklists <span id="checklistBadge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">0/0</span>
+      </button>
       <button type="button" data-tab="courses" onclick="switchTab('courses')" class="main-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
         Q1 Courses & OB-I
       </button>
@@ -230,10 +233,101 @@
         <!-- Timeline Items -->
         <div id="scheduleTimeline" class="divide-y divide-slate-100"></div>
       </div>
+
+      <!-- Dec 15 Reminder Strip -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1.5">
+          <p class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">Campus Entry & Counter-2 Rule</p>
+          <p class="text-xs text-amber-800 leading-relaxed">
+            Carry <strong>2 printed copies of your Admission Offer Letter</strong> (Main Gate + Counter-2), <strong>printed Application Form</strong>, original ID/Degree/Marksheets, and hard-copy work-ex proofs. <strong>No soft copies accepted.</strong>
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-0.5 no-print">
+            <button type="button" onclick="openSourceModal('offer_letter')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-[10px] font-semibold text-amber-950 transition-colors">📄 Offer Letter Cl. 4 (Sep 28)</button>
+            <button type="button" onclick="openSourceModal('joining_inst')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-[10px] font-semibold text-amber-950 transition-colors">📄 Joining Instructions (Oct 15/29)</button>
+            <button type="button" onclick="openSourceModal('enrolment_email')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/90 hover:bg-amber-200/80 border border-amber-300 text-[10px] font-semibold text-amber-950 transition-colors">📄 Enrolment Email (Dec 12)</button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="switchTab('checklists')"
+          class="no-print shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-900 hover:bg-amber-950 text-white text-xs font-bold transition-colors"
+        >
+          Open Doc Checklist
+        </button>
+      </div>
     </section>
 
     <!-- ========================================================== -->
-    <!-- TAB 2: QUARTER-I LMS COURSES & OB-I CASE TRACKER           -->
+    <!-- TAB 2: INTERACTIVE CHECKLISTS (DOCS + CAMPUS TASKS)        -->
+    <!-- ========================================================== -->
+    <section id="tab-checklists" class="tab-panel hidden space-y-5">
+      <!-- Progress Overview & Quick Add -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Verification & Campus Checklists</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tap items to mark done, or add your own custom tasks from your phone.</p>
+          </div>
+          <div class="text-right">
+            <span id="overallProgressText" class="text-lg font-extrabold text-indigo-600">0%</span>
+            <p id="overallProgressCount" class="text-[11px] font-medium text-slate-500">0 of 0 done</p>
+          </div>
+        </div>
+        <div class="mt-3 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="overallProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Inline Add Task Form -->
+        <form onsubmit="handleAddTask(event)" class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2 no-print">
+          <input
+            id="newTaskInput"
+            type="text"
+            placeholder="Add a custom reminder (e.g., Buy notebook, Check laundry)..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            required
+          />
+          <div class="flex gap-2">
+            <select id="newTaskGroup" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="campus">Campus & Daily</option>
+              <option value="docs">Doc Verification</option>
+            </select>
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors shrink-0"
+            >
+              + Add Task
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Checklist Group 1: Mandatory Dec 15 Verification Docs -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+        <div class="px-4 sm:px-5 py-3.5 bg-rose-50/80 border-b border-rose-100 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-rose-950">1. Counter-2 Document Verification (Dec 15 • 10:30–11:30 AM)</h3>
+            <p class="text-[11px] text-rose-800">Originals & printed hard copies only • Keep in waterproof zip folder in cabin backpack</p>
+          </div>
+          <span id="docsCountPill" class="shrink-0 px-2.5 py-1 rounded-full bg-white text-rose-700 border border-rose-200 text-xs font-bold">0/0</span>
+        </div>
+        <div id="checklist-docs" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Checklist Group 2: Campus Setup & Daily Logistics -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+        <div class="px-4 sm:px-5 py-3.5 bg-indigo-50/80 border-b border-indigo-100 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-indigo-950">2. Campus Setup, Attire & Week Logistics</h3>
+            <p class="text-[11px] text-indigo-800">Tech security, campus collectibles & Dec 15–22 milestones</p>
+          </div>
+          <span id="campusCountPill" class="shrink-0 px-2.5 py-1 rounded-full bg-white text-indigo-700 border border-indigo-200 text-xs font-bold">0/0</span>
+        </div>
+        <div id="checklist-campus" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: QUARTER-I LMS COURSES & OB-I CASE TRACKER           -->
     <!-- ========================================================== -->
     <section id="tab-courses" class="tab-panel hidden space-y-5">
       <!-- Dynamic 6+ LMS Courses Grid -->
@@ -296,7 +390,7 @@
     </section>
 
     <!-- ========================================================== -->
-    <!-- TAB 3: QUICK NOTES PAD (PHONE-FRIENDLY)                    -->
+    <!-- TAB 4: QUICK NOTES PAD (PHONE-FRIENDLY)                    -->
     <!-- ========================================================== -->
     <section id="tab-notes" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
@@ -340,7 +434,7 @@
     </section>
 
     <!-- ========================================================== -->
-    <!-- TAB 4: CONTACTS, LINKS & BACKUP (HOSTING-SAFE)             -->
+    <!-- TAB 5: CONTACTS, LINKS & BACKUP (HOSTING-SAFE)             -->
     <!-- ========================================================== -->
     <section id="tab-info" class="tab-panel hidden space-y-5">
       <!-- Privacy Notice -->
@@ -453,7 +547,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900">Transfer or Back Up Your Edits</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Copy a backup snapshot of your reading progress, patched timetables, bus edits & notes to restore on any device.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Copy a backup snapshot of your checkboxes, patched timetables, bus edits & notes to restore on any device.</p>
         </div>
         <button
           type="button"
@@ -536,7 +630,7 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <p class="text-slate-600 leading-relaxed">
-          Paste the small JSON update block from chat below. It merges cleanly into your schedule, bus info, courses, readings, notes, or sources <strong>without wiping your reading progress or notes</strong>.
+          Paste the small JSON update block from chat below. It merges cleanly into your schedule, bus info, courses, checklists, or sources <strong>without wiping your checked items or notes</strong>.
         </p>
 
         <div id="lastUpdateBanner" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
@@ -700,7 +794,7 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <p id="backupStatusDesc" class="text-slate-600 leading-relaxed">
-          Your reading progress, bus edits, patched timetables & notes auto-save on this device. Copy a backup snapshot anytime to transfer to another device.
+          Your checkboxes, bus edits, patched timetables & notes auto-save on this device. Copy a backup snapshot anytime to transfer to another device.
         </p>
         <div class="flex gap-2">
           <button type="button" onclick="copyBackupJSON()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
@@ -1242,7 +1336,25 @@
         customSessions: {},
         dayStatusOverrides: {},
         lastPatchSummary: '',
-        tasks: [],
+        tasks: [
+          // Group 1: Counter-2 Document Verification
+          { id: 'd1', group: 'docs', text: 'Admission Offer Letter — 2 printed hard copies (Main Gate + Counter-2)', done: false, custom: false, sourceId: 'enrolment_email', sourceNote: 'Enrolment Email Item 1 + Joining Instructions (Main Gate)' },
+          { id: 'd2', group: 'docs', text: 'EPGP-19 Admission Application Form — 1 printed hard copy from portal', done: false, custom: false, sourceId: 'offer_letter', sourceNote: 'Offer Letter Clause 4(a) + Joining Instructions Sec. 2(1)' },
+          { id: 'd3', group: 'docs', text: 'Original Govt Photo ID (Aadhaar / Passport / Driving License) + 1 photocopy', done: false, custom: false, sourceId: 'name_notice', sourceNote: 'Offer Letter Cl. 4(b), Enrolment Email Item 2 & Nov 16 Name Notice' },
+          { id: 'd4', group: 'docs', text: 'Original Graduation Degree (or Provisional Certificate) + 1 photocopy', done: false, custom: false, sourceId: 'offer_letter', sourceNote: 'Offer Letter Clause 4(c) + Enrolment Email Item 3' },
+          { id: 'd5', group: 'docs', text: 'Original Individual Semester/Year Marksheets + Consolidated Marksheet', done: false, custom: false, sourceId: 'offer_letter', sourceNote: 'Offer Letter Clause 4(d) + Enrolment Email Item 3' },
+          { id: 'd6', group: 'docs', text: 'Current Employer: Offer Letter + First Salary Slip + Latest Salary Slip (hard copies)', done: false, custom: false, sourceId: 'enrolment_email', sourceNote: 'Offer Letter Clause 4(e) + Enrolment Email Item 4' },
+          { id: 'd7', group: 'docs', text: 'Previous Employer(s): Offer, Relieving & Service Certificates + First & Last Salary Slips', done: false, custom: false, sourceId: 'enrolment_email', sourceNote: 'Offer Letter Clause 4(e) + Enrolment Email Item 4' },
+          { id: 'd8', group: 'docs', text: 'Waterproof zip folder packed inside cabin backpack + 2 passport photos', done: false, custom: false, sourceId: 'gen_instructions', sourceNote: 'Rain advisory (Point 4) & backup prep' },
+          // Group 2: Campus Setup & Logistics
+          { id: 'c1', group: 'campus', text: 'Route 3 shuttle confirmed (KL02AY6464 • 7:10 AM • Hotel Span • Midhun)', done: true, custom: false, sourceId: 'route3_bus', sourceNote: 'Bus route 3 -List.xlsx (Sl. No. 18)' },
+          { id: 'c2', group: 'campus', text: 'LMS portal verified (lms.iimk.ac.in • 5 Quarter-I courses visible)', done: true, custom: false, sourceId: 'lms_portal', sourceNote: 'Verified Dec 14 on lms.iimk.ac.in' },
+          { id: 'c3', group: 'campus', text: 'Change default IIMK Gmail & LMS passwords after login', done: false, custom: false, sourceId: 'enrolment_email', sourceNote: 'Explicit instruction in Dec 12 Enrolment Email' },
+          { id: 'c4', group: 'campus', text: 'Collect Physical IIMK ID Card, Academic Handbook & Textbooks (Dec 15)', done: false, custom: false, sourceId: 'gen_instructions', sourceNote: 'General Instructions Points 7 & 8' },
+          { id: 'c5', group: 'campus', text: 'Keep sharp formal shirt + blazer ready for Dec 16 Inauguration & Batch Photo', done: false, custom: false, sourceId: 'gen_instructions', sourceNote: 'General Instructions Point 10 & Page 2 Schedule' },
+          { id: 'c6', group: 'campus', text: 'Check eil26rajat@iimk.ac.in for e-Library login & daily Section D timetable', done: false, custom: false, sourceId: 'enrolment_email', sourceNote: 'Dec 12 Email: e-Library credentials sent only to IIMK email' },
+          { id: 'c7', group: 'campus', text: 'Use campus courier desk on Dec 21 if textbooks push luggage over 15 kg', done: false, custom: false, sourceId: 'joining_inst', sourceNote: 'Joining Instructions (Courier Desk) + IndiGo 15 kg baggage limit' }
+        ],
         readings: [
           { id: 'ob-c1', course: 'OB1', title: 'Case C1 (Uploaded on LMS Dec 14)', done: false, custom: false, sourceId: 'lms_portal', sourceNote: 'LMS Course 19-OB1-D' },
           { id: 'ob-c2', course: 'OB1', title: 'Case C2 (Uploaded on LMS Dec 14)', done: false, custom: false, sourceId: 'lms_portal', sourceNote: 'LMS Course 19-OB1-D' },
@@ -1348,6 +1460,14 @@
       const def = getDefaultState();
       if (!saved || typeof saved !== 'object') return def;
 
+      const defaultTaskMap = Object.fromEntries(def.tasks.map((t) => [t.id, t]));
+      const mergedTasks = Array.isArray(saved.tasks) && saved.tasks.length
+        ? saved.tasks.map((t) => defaultTaskMap[t.id]
+            ? { ...defaultTaskMap[t.id], done: Boolean(t.done) }
+            : t
+          )
+        : def.tasks;
+
       const defaultReadingMap = Object.fromEntries(def.readings.map((r) => [r.id, r]));
       const mergedReadings = Array.isArray(saved.readings) && saved.readings.length
         ? saved.readings.map((r) => defaultReadingMap[r.id]
@@ -1365,7 +1485,7 @@
         customSessions: saved.customSessions && typeof saved.customSessions === 'object' ? saved.customSessions : {},
         dayStatusOverrides: saved.dayStatusOverrides && typeof saved.dayStatusOverrides === 'object' ? saved.dayStatusOverrides : {},
         lastPatchSummary: typeof saved.lastPatchSummary === 'string' ? saved.lastPatchSummary : '',
-        tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
+        tasks: mergedTasks,
         readings: mergedReadings,
         notes: Array.isArray(saved.notes) ? saved.notes : def.notes
       };
@@ -1515,8 +1635,8 @@
     // ------------------------------------------------------------
     function cleanJsonInput(raw) {
       let text = String(raw || '').trim();
-      // Strip accidental markdown code fences from chat copy-paste
-      text = text.replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/i, '').trim();
+      // Strip accidental markdown ```json ... ``` fences from chat copy-paste
+      text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       return text;
     }
 
@@ -1678,29 +1798,26 @@
         if (count) changes.push(`${count} Course${count > 1 ? 's' : ''}`);
       }
 
-      // 6. Legacy tasks patch compatibility: route into Quick Notes so nothing is silently lost
+      // 6. Checklist Tasks append (preserves user's checked items)
       if (Array.isArray(patch.tasks)) {
         let added = 0;
-        const now = new Date();
-        const stamp = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
         patch.tasks.forEach((t) => {
           if (!t || !t.text) return;
-          const noteBody = t.sourceNote ? `${t.text}\n(${t.sourceNote})` : t.text;
-          const exists = appState.notes.some(
-            (x) => (t.id && x.id === t.id) || x.body === noteBody || x.body === t.text
-          );
+          const exists = appState.tasks.some((x) => (t.id && x.id === t.id) || x.text === t.text);
           if (!exists) {
-            appState.notes.unshift({
+            appState.tasks.unshift({
               id: t.id || ('tp-' + Date.now() + '-' + added),
-              category: 'General',
-              title: t.group === 'docs' ? 'Doc Reminder' : 'Campus Task',
-              body: noteBody,
-              createdAt: stamp
+              group: t.group === 'docs' ? 'docs' : 'campus',
+              text: t.text,
+              done: Boolean(t.done),
+              custom: true,
+              sourceId: t.sourceId || '',
+              sourceNote: t.sourceNote || ''
             });
             added++;
           }
         });
-        if (added) changes.push(`+${added} Task Note${added > 1 ? 's' : ''}`);
+        if (added) changes.push(`+${added} Task${added > 1 ? 's' : ''}`);
       }
 
       // 7. Readings / Cases append (preserves read status)
@@ -2078,6 +2195,58 @@
       }).join('');
     }
 
+    function renderChecklists() {
+      const docsTasks = appState.tasks.filter((t) => t.group === 'docs');
+      const campusTasks = appState.tasks.filter((t) => t.group === 'campus');
+
+      const renderGroup = (elId, list) => {
+        const container = document.getElementById(elId);
+        container.innerHTML = list.map((task) => `
+          <div class="px-4 sm:px-5 py-3 flex items-start justify-between gap-3 hover:bg-slate-50 transition-colors">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <input
+                type="checkbox"
+                id="chk-${escapeHtml(task.id)}"
+                ${task.done ? 'checked' : ''}
+                onchange="toggleTask('${escapeHtml(task.id)}')"
+                class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+              />
+              <div class="min-w-0 flex-1">
+                <label for="chk-${escapeHtml(task.id)}" class="block cursor-pointer text-xs sm:text-sm leading-snug ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">
+                  ${escapeHtml(task.text)}
+                </label>
+                ${renderSourceChip(task.sourceId, task.custom && !task.sourceId ? 'Custom task added on phone' : '', task.sourceNote)}
+              </div>
+            </div>
+            ${task.custom ? `
+              <button
+                type="button"
+                onclick="deleteTask('${escapeHtml(task.id)}')"
+                class="no-print shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                title="Remove custom task"
+              >✕</button>
+            ` : ''}
+          </div>
+        `).join('');
+      };
+
+      renderGroup('checklist-docs', docsTasks);
+      renderGroup('checklist-campus', campusTasks);
+
+      const docsDone = docsTasks.filter((t) => t.done).length;
+      const campusDone = campusTasks.filter((t) => t.done).length;
+      const totalDone = docsDone + campusDone;
+      const total = appState.tasks.length;
+      const pct = total ? Math.round((totalDone / total) * 100) : 0;
+
+      document.getElementById('docsCountPill').textContent = `${docsDone}/${docsTasks.length}`;
+      document.getElementById('campusCountPill').textContent = `${campusDone}/${campusTasks.length}`;
+      document.getElementById('checklistBadge').textContent = `${totalDone}/${total}`;
+      document.getElementById('overallProgressText').textContent = `${pct}%`;
+      document.getElementById('overallProgressCount').textContent = `${totalDone} of ${total} done`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
     function renderReadings() {
       const container = document.getElementById('readingsList');
       const doneCount = appState.readings.filter((r) => r.done).length;
@@ -2181,6 +2350,7 @@
       renderTabs();
       renderBusBanner();
       renderSchedule();
+      renderChecklists();
       renderCourses();
       renderReadings();
       renderNotes();
@@ -2232,8 +2402,7 @@
     }
 
     function switchTab(tabName) {
-      const validTabs = ['schedule', 'courses', 'notes', 'info'];
-      activeTab = validTabs.includes(tabName) ? tabName : 'schedule';
+      activeTab = tabName;
       renderTabs();
     }
 
@@ -2344,6 +2513,40 @@
       showToast('Custom slot removed');
     }
 
+    function toggleTask(id) {
+      const task = appState.tasks.find((t) => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      renderChecklists();
+      persistState();
+    }
+
+    function handleAddTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('newTaskInput');
+      const group = document.getElementById('newTaskGroup').value;
+      const text = input.value.trim();
+      if (!text) return;
+      appState.tasks.unshift({
+        id: 't-' + Date.now(),
+        group,
+        text,
+        done: false,
+        custom: true
+      });
+      input.value = '';
+      renderChecklists();
+      persistState();
+      showToast('Task added');
+    }
+
+    function deleteTask(id) {
+      appState.tasks = appState.tasks.filter((t) => t.id !== id);
+      renderChecklists();
+      persistState();
+      showToast('Task removed');
+    }
+
     function toggleReading(id) {
       const item = appState.readings.find((r) => r.id === id);
       if (!item) return;
@@ -2417,7 +2620,7 @@
       document.getElementById('backupStatusDesc').textContent = cloudSyncActive
         ? 'Cloud Sync is active right now — your edits save automatically. You can also copy a JSON backup snapshot anytime.'
         : localSaveAvailable
-          ? 'Your reading progress, bus edits, patched timetables & notes auto-save on this device automatically. Use Backup / Restore below to move edits to another device.'
+          ? 'Your checkboxes, bus edits, patched timetables & notes auto-save on this device automatically. Use Backup / Restore below to move edits to another device.'
           : 'Copy a backup code before switching devices, and paste it below to restore.';
       document.getElementById('backupModal').classList.remove('hidden');
     }
@@ -2563,7 +2766,19 @@
         });
       });
 
-      // 3. Q1 Courses
+      // 3. Checklists
+      appState.tasks.forEach((task) => {
+        const grp = task.group === 'docs' ? 'Docs Checklist' : 'Campus Checklist';
+        entries.push({
+          category: `${grp}${task.done ? ' ✓' : ''}`,
+          badgeClass: task.group === 'docs' ? 'bg-rose-100 text-rose-800' : 'bg-indigo-100 text-indigo-800',
+          title: task.text,
+          detail: [task.done ? 'Completed' : 'Pending', task.sourceNote].filter(Boolean).join(' • '),
+          action: { type: 'tab', tab: 'checklists' }
+        });
+      });
+
+      // 4. Q1 Courses
       getEffectiveCourses().forEach((c) => {
         entries.push({
           category: 'Q1 Course',
@@ -2574,7 +2789,7 @@
         });
       });
 
-      // 4. Cases & Readings
+      // 5. Cases & Readings
       appState.readings.forEach((r) => {
         entries.push({
           category: `Reading • ${r.course}${r.done ? ' ✓' : ''}`,
@@ -2585,7 +2800,7 @@
         });
       });
 
-      // 5. Quick Notes
+      // 6. Quick Notes
       appState.notes.forEach((n) => {
         entries.push({
           category: `Note • ${n.category}`,
@@ -2596,7 +2811,7 @@
         });
       });
 
-      // 6. Official Source Documents
+      // 7. Official Source Documents
       Object.values(docs).forEach((doc) => {
         entries.push({
           category: 'Source Proof',
@@ -2672,7 +2887,7 @@
         resultsEl.innerHTML = `
           <div class="p-6 text-center space-y-1.5">
             <p class="text-xs font-bold text-slate-700">Instant Search Across Your Entire Dashboard</p>
-            <p class="text-[11px] text-slate-500">Searches all days (including completed days), courses, readings, quick notes, bus details, contacts & source PDFs.</p>
+            <p class="text-[11px] text-slate-500">Searches all days (including completed days), checklists, courses, readings, quick notes, bus details, contacts & source PDFs.</p>
           </div>
         `;
         return;
