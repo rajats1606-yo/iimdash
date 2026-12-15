@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,7 +93,25 @@
           </p>
         </div>
 
-        <div class="flex items-center gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button
+            type="button"
+            onclick="openSearchModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white shadow-sm transition-colors"
+            title="Search everything across the dashboard (shortcut: /)"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+            <span>Search</span>
+          </button>
+          <button
+            type="button"
+            onclick="openPasteUpdateModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors"
+            title="Apply a quick JSON update without touching GitHub"
+          >
+            <span>⚡</span>
+            <span>Paste Update</span>
+          </button>
           <button
             type="button"
             onclick="toggleQuickGlance()"
@@ -313,7 +330,7 @@
     <!-- TAB 3: QUARTER-I LMS COURSES & OB-I CASE TRACKER           -->
     <!-- ========================================================== -->
     <section id="tab-courses" class="tab-panel hidden space-y-5">
-      <!-- 6 LMS Courses Grid -->
+      <!-- Dynamic 6+ LMS Courses Grid -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
@@ -331,56 +348,7 @@
           </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-[10px] font-bold">19-D</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-2">General Information Sec D</h3>
-              <p class="text-xs text-slate-600 mt-1">Sec D1 & D2 participant lists, timetables & campus announcements.</p>
-            </div>
-            <button type="button" onclick="openSourceModal('lms_portal')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border border-emerald-200 text-[10px] font-semibold text-emerald-800 transition-colors">📄 IIMK LMS Portal (Dec 14)</button>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-[10px] font-bold">19-FA-D</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-2">Financial Accounting (FA)</h3>
-              <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Watch LMS for syllabus & faculty pre-reads.</p>
-            </div>
-            <button type="button" onclick="openSourceModal('lms_portal')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-700 transition-colors">📄 IIMK LMS Portal (Dec 14)</button>
-          </div>
-          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 flex flex-col justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white font-mono text-[10px] font-bold">19-MC-D</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-2">Managerial Communications (MC)</h3>
-              <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Presentations & executive communication.</p>
-            </div>
-            <button type="button" onclick="openSourceModal('lms_portal')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border border-amber-200 text-[10px] font-semibold text-amber-900 transition-colors">📄 IIMK LMS Portal (Dec 14)</button>
-          </div>
-          <div class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 flex flex-col justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono text-[10px] font-bold">19-ME-D</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-2">Managerial Economics (ME)</h3>
-              <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Microeconomic frameworks & decision models.</p>
-            </div>
-            <button type="button" onclick="openSourceModal('lms_portal')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border border-indigo-200 text-[10px] font-semibold text-indigo-800 transition-colors">📄 IIMK LMS Portal (Dec 14)</button>
-          </div>
-          <div class="p-3.5 rounded-xl border border-pink-200 bg-pink-50/50 flex flex-col justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md bg-pink-600 text-white font-mono text-[10px] font-bold">19-OB1-D</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-2">Organizational Behaviour-I (OB1)</h3>
-              <p class="text-xs text-slate-600 mt-1">6 Cases (C1–C6) & 2 Readings (R1–R2) uploaded on Dec 14.</p>
-            </div>
-            <button type="button" onclick="openSourceModal('lms_portal')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border border-pink-200 text-[10px] font-semibold text-pink-800 transition-colors">📄 IIMK LMS • 19-OB1-D (Dec 14)</button>
-          </div>
-          <div class="p-3.5 rounded-xl border border-cyan-200 bg-cyan-50/50 flex flex-col justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md bg-cyan-600 text-white font-mono text-[10px] font-bold">19-QT-D</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-2">Quantitative Techniques (QT)</h3>
-              <p class="text-xs text-slate-600 mt-1">Quarter-I Core • Statistics & business analytics fundamentals.</p>
-            </div>
-            <button type="button" onclick="openSourceModal('lms_portal')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border border-cyan-200 text-[10px] font-semibold text-cyan-800 transition-colors">📄 IIMK LMS Portal (Dec 14)</button>
-          </div>
-        </div>
+        <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- Interactive Course Pre-Reads & Cases Tracker -->
@@ -475,9 +443,9 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
         </span>
         <div>
-          <p class="text-xs font-extrabold text-emerald-900">Hosting-Safe Version</p>
+          <p class="text-xs font-extrabold text-emerald-900">Hosting-Safe & Instant-Update Ready</p>
           <p class="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-            Default Gmail/LMS/Wi-Fi passwords and flight PNRs have been stripped from this page so it is safe to host on GitHub Pages. Keep passwords in your phone's password manager.
+            Default Gmail/LMS/Wi-Fi passwords and flight PNRs are stripped from this page. Use <strong>⚡ Paste Update</strong> in the top bar whenever you get new timetables or bus info—updates apply locally in &lt;1 ms without touching GitHub.
           </p>
         </div>
       </div>
@@ -491,7 +459,7 @@
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-900" id="contactDriverName">Midhun (Route 3 Driver)</p>
               <p class="text-[11px] text-slate-500 font-mono" id="contactDriverMeta">7034317013 • KL02AY6464</p>
-              <button type="button" onclick="openSourceModal('route3_bus')" class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 border border-slate-200 text-[10px] font-semibold text-slate-600 hover:text-indigo-700 transition-colors">📄 Bus route 3 -List.xlsx (Dec 14)</button>
+              <button type="button" id="contactDriverSourceBtn" onclick="openCurrentBusSource()" class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 border border-slate-200 text-[10px] font-semibold text-slate-600 hover:text-indigo-700 transition-colors">📄 Bus route 3 -List.xlsx (Dec 14)</button>
             </div>
             <div class="flex gap-1.5 no-print shrink-0">
               <a id="contactDriverCall" href="tel:+917034317013" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Call</a>
@@ -579,7 +547,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900">Transfer or Back Up Your Edits</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Copy a backup snapshot of your checkboxes, custom classes, bus edits & notes to restore on any device.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Copy a backup snapshot of your checkboxes, patched timetables, bus edits & notes to restore on any device.</p>
         </div>
         <button
           type="button"
@@ -607,7 +575,8 @@
           </span>
           <button
             type="button"
-            onclick="openSourceModal('route3_bus')"
+            id="bannerSourceBtn"
+            onclick="openCurrentBusSource()"
             class="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 border border-white/20 text-[10px] font-semibold text-indigo-100 transition-colors"
             title="Tap to view exact source document"
           >
@@ -648,9 +617,72 @@
   </footer>
 
   <!-- ============================================================ -->
+  <!-- MODAL 0: INSTANT PASTE UPDATE (OPTION 1 JSON PATCHER)        -->
+  <!-- ============================================================ -->
+  <div id="pasteUpdateModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if (event.target === this) closeModal('pasteUpdateModal')">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-[10px] font-bold uppercase tracking-wider text-emerald-200">Zero-GitHub Instant Update</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-white mt-1">⚡ Paste Update Patch</h3>
+        </div>
+        <button type="button" onclick="closeModal('pasteUpdateModal')" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          Paste the small JSON update block from chat below. It merges cleanly into your schedule, bus info, courses, checklists, or sources <strong>without wiping your checked items or notes</strong>.
+        </p>
+
+        <div id="lastUpdateBanner" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">Last Applied Update</span>
+            <span id="lastUpdateText" class="text-[11px] font-semibold text-indigo-950 block truncate"></span>
+          </div>
+          <button
+            type="button"
+            id="undoPatchBtn"
+            onclick="undoLastPatch()"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors"
+          >
+            Undo
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="pastePatchInput" class="font-bold text-slate-700">Update JSON Block</label>
+            <button
+              type="button"
+              onclick="pasteFromClipboardIntoPatch()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors"
+            >
+              Paste from Clipboard
+            </button>
+          </div>
+          <textarea
+            id="pastePatchInput"
+            rows="7"
+            placeholder='Paste JSON patch here (e.g., {"bus":{"dayLabel":"Wed Dec 16","departTime":"7:30 AM"}, "days":{...}})'
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          ></textarea>
+          <p id="pastePatchError" class="hidden text-[11px] font-semibold text-rose-600"></p>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[10px] text-slate-400">Saves locally in &lt;1 ms • Code fences auto-cleaned</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('pasteUpdateModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancel</button>
+            <button type="button" onclick="applyPastedPatch()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition-colors">Apply Update</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
   <!-- MODAL 1: EDIT DAILY BUS BANNER                               -->
   <!-- ============================================================ -->
-  <div id="busModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="busModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if (event.target === this) closeModal('busModal')">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900">Update Morning Bus Details</h3>
@@ -708,7 +740,7 @@
   <!-- ============================================================ -->
   <!-- MODAL 2: ADD CUSTOM SESSION / CLASS TO ACTIVE DAY            -->
   <!-- ============================================================ -->
-  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if (event.target === this) closeModal('sessionModal')">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900">Add Session to <span id="sessionModalDayLabel" class="text-indigo-600">Selected Day</span></h3>
@@ -754,7 +786,7 @@
   <!-- ============================================================ -->
   <!-- MODAL 3: BACKUP / RESTORE STATE SNAPSHOT                     -->
   <!-- ============================================================ -->
-  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if (event.target === this) closeModal('backupModal')">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900">Sync & Data Backup</h3>
@@ -762,7 +794,7 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <p id="backupStatusDesc" class="text-slate-600 leading-relaxed">
-          Your checkboxes, bus edits, custom classes & notes auto-save on this device. Copy a backup snapshot anytime to transfer to another device.
+          Your checkboxes, bus edits, patched timetables & notes auto-save on this device. Copy a backup snapshot anytime to transfer to another device.
         </p>
         <div class="flex gap-2">
           <button type="button" onclick="copyBackupJSON()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
@@ -831,6 +863,51 @@
   </div>
 
   <!-- ============================================================ -->
+  <!-- MODAL 5: GLOBAL DASHBOARD SEARCH                             -->
+  <!-- ============================================================ -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-8 sm:pt-14 no-print" onclick="if (event.target === this) closeModal('searchModal')">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[82vh]">
+      <!-- Search Input Bar -->
+      <div class="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+        <input
+          id="globalSearchInput"
+          type="search"
+          oninput="runGlobalSearch()"
+          placeholder="Search schedule, bus, contacts, courses, notes, PDFs..."
+          autocomplete="off"
+          class="flex-1 bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
+        />
+        <button
+          type="button"
+          id="clearSearchBtn"
+          onclick="clearGlobalSearch()"
+          class="hidden px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700"
+        >
+          Clear
+        </button>
+        <button type="button" onclick="closeModal('searchModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70">✕</button>
+      </div>
+
+      <!-- Quick Filter Chips & Status -->
+      <div class="px-4 py-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div id="searchQuickChips" class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-400 font-semibold">Try:</span>
+          <button type="button" onclick="setSearchQuickQuery('Counter-2')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-semibold">Counter-2</button>
+          <button type="button" onclick="setSearchQuickQuery('Midhun')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-semibold">Midhun</button>
+          <button type="button" onclick="setSearchQuickQuery('Reshma')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-semibold">Reshma</button>
+          <button type="button" onclick="setSearchQuickQuery('OB1')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-semibold">OB1</button>
+          <button type="button" onclick="setSearchQuickQuery('Inauguration')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-semibold">Inauguration</button>
+        </div>
+        <span id="searchMatchCount" class="font-bold text-slate-500 ml-auto"></span>
+      </div>
+
+      <!-- Scrollable Results -->
+      <div id="globalSearchResults" class="overflow-y-auto divide-y divide-slate-100 flex-1 bg-white"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
   <!-- TOAST NOTIFICATION                                           -->
   <!-- ============================================================ -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-white/10 no-print">
@@ -838,13 +915,13 @@
   </div>
 
   <!-- ============================================================ -->
-  <!-- APPLICATION LOGIC (OFFLINE-SAFE + OPTIONAL CLOUD SYNC)       -->
+  <!-- APPLICATION LOGIC (OFFLINE-FIRST + INSTANT JSON PATCHING)    -->
   <!-- ============================================================ -->
   <script>
     // ------------------------------------------------------------
-    // 1. VERIFIED SOURCE DOCUMENTS REGISTRY & BASE SCHEDULE
+    // 1. VERIFIED SOURCE DOCUMENTS, COURSES & BASE SCHEDULE
     // ------------------------------------------------------------
-    const SOURCE_DOCS = {
+    const DEFAULT_SOURCE_DOCS = {
       route3_bus: {
         id: 'route3_bus',
         short: 'Bus route 3 -List.xlsx (Dec 14)',
@@ -927,6 +1004,15 @@
         quote: 'Outbound Dec 14: 6E-2601 BOM T2 (10:40 AM) → CCJ (12:25 PM). Stay: Hotel Maharani, Taluk Road, Puthiyara, Kozhikode (Dec 14–22, ~200m to Hotel Span). Return Dec 22: 6E-153 / 6E-5069 CCJ (8:15 AM) → BLR T1 → BOM T1 (2:15 PM). IndiGo baggage allowance: 15 kg check-in (1 piece) + 7 kg cabin.'
       }
     };
+
+    const DEFAULT_COURSES = [
+      { code: '19-D', name: 'General Information Sec D', desc: 'Sec D1 & D2 participant lists, timetables & campus announcements.', theme: 'emerald', sourceId: 'lms_portal', sourceLabel: 'IIMK LMS Portal (Dec 14)' },
+      { code: '19-FA-D', name: 'Financial Accounting (FA)', desc: 'Quarter-I Core • Watch LMS for syllabus & faculty pre-reads.', theme: 'slate', sourceId: 'lms_portal', sourceLabel: 'IIMK LMS Portal (Dec 14)' },
+      { code: '19-MC-D', name: 'Managerial Communications (MC)', desc: 'Quarter-I Core • Presentations & executive communication.', theme: 'amber', sourceId: 'lms_portal', sourceLabel: 'IIMK LMS Portal (Dec 14)' },
+      { code: '19-ME-D', name: 'Managerial Economics (ME)', desc: 'Quarter-I Core • Microeconomic frameworks & decision models.', theme: 'indigo', sourceId: 'lms_portal', sourceLabel: 'IIMK LMS Portal (Dec 14)' },
+      { code: '19-OB1-D', name: 'Organizational Behaviour-I (OB1)', desc: '6 Cases (C1–C6) & 2 Readings (R1–R2) uploaded on Dec 14.', theme: 'pink', sourceId: 'lms_portal', sourceLabel: 'IIMK LMS • 19-OB1-D (Dec 14)' },
+      { code: '19-QT-D', name: 'Quantitative Techniques (QT)', desc: 'Quarter-I Core • Statistics & business analytics fundamentals.', theme: 'cyan', sourceId: 'lms_portal', sourceLabel: 'IIMK LMS Portal (Dec 14)' }
+    ];
 
     const BASE_DAYS = [
       {
@@ -1071,7 +1157,7 @@
             time: '09:30 AM – 07:00/08:00 PM',
             tag: 'Class',
             title: 'Quarter-I Core Sessions (FA • MC • ME • OB1 • QT)',
-            desc: 'Phase V Classroom (Section D / D2). Breaks: Tea 11:15–11:45 AM • Lunch 1:00–2:00 PM (Phase V Mess) • Tea 3:45–4:15 PM. Tap "+ Add Slot / Class" once detailed timetable is shared.',
+            desc: 'Phase V Classroom (Section D / D2). Breaks: Tea 11:15–11:45 AM • Lunch 1:00–2:00 PM (Phase V Mess) • Tea 3:45–4:15 PM. Tap "⚡ Paste Update" once detailed timetable is shared.',
             sourceId: 'gen_instructions',
             sourceNote: 'Page 2 Table: 17th–20th Dec • Phase V Classroom • 9:30 AM to 7:00/8:00 PM'
           },
@@ -1240,10 +1326,16 @@
           vehicleNo: 'KL02AY6464',
           pickupPoint: 'Hotel Span',
           driverName: 'Midhun',
-          driverPhone: '7034317013'
+          driverPhone: '7034317013',
+          sourceId: 'route3_bus'
         },
+        dayPatches: {},
+        extraDays: [],
+        extraSourceDocs: {},
+        coursePatches: {},
         customSessions: {},
         dayStatusOverrides: {},
+        lastPatchSummary: '',
         tasks: [
           // Group 1: Counter-2 Document Verification
           { id: 'd1', group: 'docs', text: 'Admission Offer Letter — 2 printed hard copies (Main Gate + Counter-2)', done: false, custom: false, sourceId: 'enrolment_email', sourceNote: 'Enrolment Email Item 1 + Joining Instructions (Main Gate)' },
@@ -1288,10 +1380,14 @@
     // ------------------------------------------------------------
     // 2. RUNTIME STATE, LOCAL STORAGE & OPTIONAL CLOUD SYNC
     // ------------------------------------------------------------
-    const LOCAL_STORAGE_KEY = 'iimk_epgp19_dashboard_v3';
+    const LOCAL_STORAGE_KEY = 'iimk_epgp19_dashboard_v4';
+    const LEGACY_STORAGE_KEY = 'iimk_epgp19_dashboard_v3';
+    const UNDO_STORAGE_KEY = 'iimk_epgp19_undo_v4';
+
     let appState = getDefaultState();
+    let undoSnapshot = null;
     let activeTab = 'schedule';
-    let activeDayId = 'dec15'; // Opens directly to Tue, Dec 15
+    let activeDayId = 'dec15';
     let activeSourceSubject = '';
     let localSaveAvailable = false;
     let cloudSyncActive = false;
@@ -1302,6 +1398,32 @@
     let firestoreDoc = null;
     let firestoreSetDoc = null;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'iimk-epgp19-dashboard';
+
+    function getAllSourceDocs() {
+      return { ...DEFAULT_SOURCE_DOCS, ...(appState.extraSourceDocs || {}) };
+    }
+
+    function getAllDays() {
+      const extra = Array.isArray(appState.extraDays) ? appState.extraDays : [];
+      const merged = [...BASE_DAYS];
+      extra.forEach((d) => {
+        if (d && d.id && !merged.some((x) => x.id === d.id)) {
+          merged.push(d);
+        }
+      });
+      return merged;
+    }
+
+    function getEffectiveCourses() {
+      const patches = appState.coursePatches || {};
+      const list = DEFAULT_COURSES.map((c) => patches[c.code] ? { ...c, ...patches[c.code] } : c);
+      Object.keys(patches).forEach((code) => {
+        if (!DEFAULT_COURSES.some((c) => c.code === code) && patches[code] && patches[code].name) {
+          list.push({ code, theme: 'slate', sourceId: 'lms_portal', sourceLabel: 'Updated via Patch', ...patches[code] });
+        }
+      });
+      return list;
+    }
 
     function getLocalTodayIso() {
       const now = new Date();
@@ -1327,9 +1449,10 @@
     }
 
     function getInitialActiveDayId() {
-      const todayDay = BASE_DAYS.find((d) => isDayToday(d) && !isDayDone(d));
+      const days = getAllDays();
+      const todayDay = days.find((d) => isDayToday(d) && !isDayDone(d));
       if (todayDay) return todayDay.id;
-      const firstOpen = BASE_DAYS.find((d) => !isDayDone(d));
+      const firstOpen = days.find((d) => !isDayDone(d));
       return firstOpen ? firstOpen.id : 'dec15';
     }
 
@@ -1337,7 +1460,6 @@
       const def = getDefaultState();
       if (!saved || typeof saved !== 'object') return def;
 
-      // Backfill verified sourceId & sourceNote onto saved default tasks/readings so existing users keep their ticks AND see sources
       const defaultTaskMap = Object.fromEntries(def.tasks.map((t) => [t.id, t]));
       const mergedTasks = Array.isArray(saved.tasks) && saved.tasks.length
         ? saved.tasks.map((t) => defaultTaskMap[t.id]
@@ -1356,8 +1478,13 @@
 
       return {
         bus: { ...def.bus, ...(saved.bus || {}) },
+        dayPatches: saved.dayPatches && typeof saved.dayPatches === 'object' ? saved.dayPatches : {},
+        extraDays: Array.isArray(saved.extraDays) ? saved.extraDays : [],
+        extraSourceDocs: saved.extraSourceDocs && typeof saved.extraSourceDocs === 'object' ? saved.extraSourceDocs : {},
+        coursePatches: saved.coursePatches && typeof saved.coursePatches === 'object' ? saved.coursePatches : {},
         customSessions: saved.customSessions && typeof saved.customSessions === 'object' ? saved.customSessions : {},
         dayStatusOverrides: saved.dayStatusOverrides && typeof saved.dayStatusOverrides === 'object' ? saved.dayStatusOverrides : {},
+        lastPatchSummary: typeof saved.lastPatchSummary === 'string' ? saved.lastPatchSummary : '',
         tasks: mergedTasks,
         readings: mergedReadings,
         notes: Array.isArray(saved.notes) ? saved.notes : def.notes
@@ -1385,9 +1512,14 @@
         window.localStorage.removeItem(testKey);
         localSaveAvailable = true;
 
-        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
         if (raw) {
           appState = mergeWithDefaults(JSON.parse(raw));
+          window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+        }
+        const savedUndo = window.localStorage.getItem(UNDO_STORAGE_KEY);
+        if (savedUndo) {
+          undoSnapshot = savedUndo;
         }
         updateSyncBadge('local', 'Auto-Saved on Device');
       } catch (err) {
@@ -1499,7 +1631,285 @@
     }
 
     // ------------------------------------------------------------
-    // 3. UI UTILITIES (HTML ESCAPING, TOAST, IFRAME-SAFE COPY)
+    // 3. OPTION 1 ENGINE: INSTANT JSON PATCH MERGER (<1ms LOCAL)
+    // ------------------------------------------------------------
+    function cleanJsonInput(raw) {
+      let text = String(raw || '').trim();
+      // Strip accidental markdown ```json ... ``` fences from chat copy-paste
+      text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      return text;
+    }
+
+    function openPasteUpdateModal() {
+      const input = document.getElementById('pastePatchInput');
+      const errEl = document.getElementById('pastePatchError');
+      if (input) input.value = '';
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      const banner = document.getElementById('lastUpdateBanner');
+      const lastText = document.getElementById('lastUpdateText');
+      if (banner && lastText) {
+        if (undoSnapshot && appState.lastPatchSummary) {
+          lastText.textContent = appState.lastPatchSummary;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+      document.getElementById('pasteUpdateModal').classList.remove('hidden');
+    }
+
+    async function pasteFromClipboardIntoPatch() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clip = await navigator.clipboard.readText();
+          if (clip && clip.trim()) {
+            document.getElementById('pastePatchInput').value = clip.trim();
+            showToast('Pasted from clipboard');
+            return;
+          }
+        }
+      } catch (err) {
+        // Browser blocked programmatic clipboard read; fallback to manual paste
+      }
+      document.getElementById('pastePatchInput').focus();
+      showToast('Tap and Paste inside the box');
+    }
+
+    function applyPastedPatch() {
+      const errEl = document.getElementById('pastePatchError');
+      const cleaned = cleanJsonInput(document.getElementById('pastePatchInput').value);
+
+      if (!cleaned) {
+        errEl.textContent = 'Paste a JSON update block first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      let patch;
+      try {
+        patch = JSON.parse(cleaned);
+        if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+          throw new Error('Root must be a JSON object.');
+        }
+      } catch (err) {
+        errEl.textContent = 'Invalid JSON — make sure you copied the complete block from { to }.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Save 1-step Undo snapshot before applying
+      undoSnapshot = JSON.stringify(appState);
+      if (localSaveAvailable) {
+        try {
+          window.localStorage.setItem(UNDO_STORAGE_KEY, undoSnapshot);
+        } catch (err) { /* ignore quota */ }
+      }
+
+      const changes = [];
+      let focusDayId = null;
+
+      // 1. Source Documents merge
+      if (patch.sourceDocs && typeof patch.sourceDocs === 'object') {
+        if (!appState.extraSourceDocs) appState.extraSourceDocs = {};
+        let count = 0;
+        Object.entries(patch.sourceDocs).forEach(([key, doc]) => {
+          if (doc && typeof doc === 'object') {
+            appState.extraSourceDocs[key] = { id: key, ...doc };
+            count++;
+          }
+        });
+        if (count) changes.push(`+${count} Source${count > 1 ? 's' : ''}`);
+      }
+
+      // 2. Bus update merge
+      if (patch.bus && typeof patch.bus === 'object') {
+        appState.bus = { ...appState.bus, ...patch.bus };
+        changes.push('Bus Info');
+      }
+
+      // 3. New Extra Days (if adding dates outside Dec 14-22)
+      if (Array.isArray(patch.extraDays)) {
+        if (!Array.isArray(appState.extraDays)) appState.extraDays = [];
+        let added = 0;
+        patch.extraDays.forEach((d) => {
+          if (d && d.id && d.date && d.short) {
+            const idx = appState.extraDays.findIndex((x) => x.id === d.id);
+            if (idx >= 0) appState.extraDays[idx] = d;
+            else appState.extraDays.push(d);
+            added++;
+            focusDayId = d.id;
+          }
+        });
+        if (added) changes.push(`+${added} New Day${added > 1 ? 's' : ''}`);
+      }
+
+      // 4. Day Schedule Patches (replaceItems, addItems, title/subtitle/tag)
+      if (patch.days && typeof patch.days === 'object') {
+        if (!appState.dayPatches) appState.dayPatches = {};
+        const patchedDayIds = Object.keys(patch.days);
+        patchedDayIds.forEach((dayId) => {
+          const dp = patch.days[dayId];
+          if (!dp || typeof dp !== 'object') return;
+          const prev = appState.dayPatches[dayId] || {};
+          const next = { ...prev };
+
+          if (dp.title) next.title = dp.title;
+          if (dp.subtitle) next.subtitle = dp.subtitle;
+          if (dp.tag) next.tag = dp.tag;
+
+          if (Array.isArray(dp.replaceItems)) {
+            next.replaceItems = dp.replaceItems;
+            next.addedItems = [];
+          }
+          if (Array.isArray(dp.addItems)) {
+            const existing = Array.isArray(next.addedItems) ? next.addedItems : [];
+            const baseList = Array.isArray(next.replaceItems)
+              ? next.replaceItems
+              : ((BASE_DAYS.find((x) => x.id === dayId) || {}).items || []);
+            dp.addItems.forEach((item) => {
+              const dup = [...baseList, ...existing].some(
+                (x) => x.time === item.time && x.title === item.title
+              );
+              if (!dup) existing.push(item);
+            });
+            next.addedItems = existing;
+          }
+          appState.dayPatches[dayId] = next;
+        });
+        if (patchedDayIds.length) {
+          changes.push(`Schedule (${patchedDayIds.join(', ')})`);
+          if (patchedDayIds.length === 1) focusDayId = patchedDayIds[0];
+        }
+      }
+
+      // 5. Course Cards update
+      if (patch.courses && typeof patch.courses === 'object') {
+        if (!appState.coursePatches) appState.coursePatches = {};
+        let count = 0;
+        Object.entries(patch.courses).forEach(([code, cPatch]) => {
+          if (cPatch && typeof cPatch === 'object') {
+            appState.coursePatches[code] = { ...(appState.coursePatches[code] || {}), ...cPatch };
+            count++;
+          }
+        });
+        if (count) changes.push(`${count} Course${count > 1 ? 's' : ''}`);
+      }
+
+      // 6. Checklist Tasks append (preserves user's checked items)
+      if (Array.isArray(patch.tasks)) {
+        let added = 0;
+        patch.tasks.forEach((t) => {
+          if (!t || !t.text) return;
+          const exists = appState.tasks.some((x) => (t.id && x.id === t.id) || x.text === t.text);
+          if (!exists) {
+            appState.tasks.unshift({
+              id: t.id || ('tp-' + Date.now() + '-' + added),
+              group: t.group === 'docs' ? 'docs' : 'campus',
+              text: t.text,
+              done: Boolean(t.done),
+              custom: true,
+              sourceId: t.sourceId || '',
+              sourceNote: t.sourceNote || ''
+            });
+            added++;
+          }
+        });
+        if (added) changes.push(`+${added} Task${added > 1 ? 's' : ''}`);
+      }
+
+      // 7. Readings / Cases append (preserves read status)
+      if (Array.isArray(patch.readings)) {
+        let added = 0;
+        patch.readings.forEach((r) => {
+          if (!r || !r.title) return;
+          const exists = appState.readings.some(
+            (x) => (r.id && x.id === r.id) || (x.course === r.course && x.title === r.title)
+          );
+          if (!exists) {
+            appState.readings.push({
+              id: r.id || ('rp-' + Date.now() + '-' + added),
+              course: r.course || 'OB1',
+              title: r.title,
+              done: Boolean(r.done),
+              custom: true,
+              sourceId: r.sourceId || '',
+              sourceNote: r.sourceNote || ''
+            });
+            added++;
+          }
+        });
+        if (added) changes.push(`+${added} Reading${added > 1 ? 's' : ''}`);
+      }
+
+      // 8. Notes prepend
+      if (Array.isArray(patch.notes)) {
+        let added = 0;
+        const now = new Date();
+        const stamp = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        patch.notes.forEach((n) => {
+          if (!n || !n.body) return;
+          const exists = appState.notes.some(
+            (x) => (n.id && x.id === n.id) || (x.title === (n.title || '') && x.body === n.body)
+          );
+          if (!exists) {
+            appState.notes.unshift({
+              id: n.id || ('np-' + Date.now() + '-' + added),
+              category: n.category || 'General',
+              title: n.title || '',
+              body: n.body,
+              createdAt: n.createdAt || stamp
+            });
+            added++;
+          }
+        });
+        if (added) changes.push(`+${added} Note${added > 1 ? 's' : ''}`);
+      }
+
+      if (!changes.length) {
+        errEl.textContent = 'Valid JSON, but no recognized update fields (bus, days, sourceDocs, courses, tasks, readings, notes) were found.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      appState.lastPatchSummary = `${changes.join(' • ')} (${nowTime})`;
+
+      if (focusDayId && getAllDays().some((d) => d.id === focusDayId)) {
+        activeDayId = focusDayId;
+        activeTab = 'schedule';
+      }
+
+      renderAll();
+      persistState();
+      closeModal('pasteUpdateModal');
+      showToast(`Updated: ${changes.join(', ')}`);
+    }
+
+    function undoLastPatch() {
+      if (!undoSnapshot) {
+        showToast('Nothing to undo');
+        return;
+      }
+      try {
+        appState = mergeWithDefaults(JSON.parse(undoSnapshot));
+        undoSnapshot = null;
+        if (localSaveAvailable) {
+          window.localStorage.removeItem(UNDO_STORAGE_KEY);
+        }
+        renderAll();
+        persistState();
+        closeModal('pasteUpdateModal');
+        showToast('Reverted last update');
+      } catch (err) {
+        showToast('Could not undo');
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 4. UI UTILITIES (HTML ESCAPING, TOAST, IFRAME-SAFE COPY)
     // ------------------------------------------------------------
     function escapeHtml(str) {
       return String(str || '')
@@ -1519,7 +1929,7 @@
       void toast.offsetWidth;
       toast.classList.add('toast-visible');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
     function copyText(text, successMsg = 'Copied to clipboard') {
@@ -1545,10 +1955,12 @@
     }
 
     // ------------------------------------------------------------
-    // 4. RENDER FUNCTIONS
+    // 5. RENDER FUNCTIONS
     // ------------------------------------------------------------
     function renderBusBanner() {
       const b = appState.bus;
+      const docs = getAllSourceDocs();
+      const srcDoc = docs[b.sourceId || 'route3_bus'] || docs.route3_bus;
       const cleanDigits = String(b.driverPhone || '').replace(/[^\d]/g, '').replace(/^91(?=\d{10}$)/, '');
       const telHref = cleanDigits ? `tel:+91${cleanDigits}` : '#';
       const mapQuery = encodeURIComponent((b.pickupPoint || 'Hotel Span') + ' Kozhikode');
@@ -1561,6 +1973,9 @@
         `<a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white hover:text-indigo-200">${escapeHtml(b.pickupPoint)}</a>. ` +
         `Bus will not wait.`;
 
+      const bannerSrcBtn = document.getElementById('bannerSourceBtn');
+      if (bannerSrcBtn && srcDoc) bannerSrcBtn.textContent = `📄 ${srcDoc.short}`;
+
       const callLink = document.getElementById('bannerCallLink');
       callLink.href = telHref;
       document.getElementById('bannerCallText').textContent = `Call ${b.driverName}`;
@@ -1569,20 +1984,24 @@
       const cName = document.getElementById('contactDriverName');
       const cMeta = document.getElementById('contactDriverMeta');
       const cCall = document.getElementById('contactDriverCall');
+      const cSrc = document.getElementById('contactDriverSourceBtn');
       if (cName) cName.textContent = `${b.driverName} (${b.routeLabel.split('•')[0].trim()} Driver)`;
       if (cMeta) cMeta.textContent = `${b.driverPhone} • ${b.vehicleNo}`;
       if (cCall) cCall.href = telHref;
+      if (cSrc && srcDoc) cSrc.textContent = `📄 ${srcDoc.short}`;
     }
 
     function renderDayPills() {
       const container = document.getElementById('dayPillsContainer');
-      const activeDays = BASE_DAYS.filter((d) => !isDayDone(d));
-      const doneDays = BASE_DAYS.filter((d) => isDayDone(d));
+      const allDays = getAllDays();
+      const activeDays = allDays.filter((d) => !isDayDone(d));
+      const doneDays = allDays.filter((d) => isDayDone(d));
 
       const buildPill = (d, done) => {
         const isActive = d.id === activeDayId;
         const isToday = isDayToday(d);
-        const customCount = (appState.customSessions[d.id] || []).length;
+        const hasPatch = Boolean(appState.dayPatches && appState.dayPatches[d.id]);
+        const customCount = (appState.customSessions[d.id] || []).length + (hasPatch ? 1 : 0);
 
         let pillClasses = '';
         let dowClasses = '';
@@ -1601,15 +2020,15 @@
         return `
           <button
             type="button"
-            onclick="selectDay('${d.id}')"
+            onclick="selectDay('${escapeHtml(d.id)}')"
             class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition-all ${pillClasses}"
           >
             <div class="text-[10px] font-semibold uppercase tracking-wide flex items-center justify-between gap-1.5 ${dowClasses}">
-              <span>${d.dow}</span>
+              <span>${escapeHtml(d.dow)}</span>
               ${done ? '<span title="Completed">✓</span>' : (isToday ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-emerald-500'}" title="Today"></span>` : '')}
             </div>
             <div class="text-xs font-extrabold flex items-center gap-1 ${done && !isActive ? 'line-through decoration-slate-300' : ''}">
-              ${d.short}
+              ${escapeHtml(d.short)}
               ${customCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : (done ? 'bg-slate-400' : 'bg-indigo-500')}"></span>` : ''}
             </div>
           </button>
@@ -1640,13 +2059,14 @@
     }
 
     function renderSourceChip(sourceId, sourceText, sourceNote) {
-      if (sourceId && SOURCE_DOCS[sourceId]) {
-        const doc = SOURCE_DOCS[sourceId];
+      const docs = getAllSourceDocs();
+      if (sourceId && docs[sourceId]) {
+        const doc = docs[sourceId];
         const encodedNote = encodeURIComponent(sourceNote || '');
         return `
           <button
             type="button"
-            onclick="openSourceModal('${sourceId}', '${encodedNote}')"
+            onclick="openSourceModal('${escapeHtml(sourceId)}', '${encodedNote}')"
             class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[10px] font-semibold text-slate-600 hover:text-indigo-700 transition-colors max-w-full text-left"
             title="Tap to view source email / PDF proof"
           >
@@ -1668,13 +2088,15 @@
 
     function renderSchedule() {
       renderDayPills();
-      const day = BASE_DAYS.find((d) => d.id === activeDayId) || BASE_DAYS[1];
+      const allDays = getAllDays();
+      const day = allDays.find((d) => d.id === activeDayId) || allDays[1] || allDays[0];
+      const patch = (appState.dayPatches && appState.dayPatches[day.id]) || {};
       const done = isDayDone(day);
       const today = isDayToday(day);
 
-      document.getElementById('activeDayTitle').textContent = day.title;
-      document.getElementById('activeDayTag').textContent = day.tag;
-      document.getElementById('activeDaySubtitle').textContent = day.subtitle;
+      document.getElementById('activeDayTitle').textContent = patch.title || day.title;
+      document.getElementById('activeDayTag').textContent = patch.tag || day.tag;
+      document.getElementById('activeDaySubtitle').textContent = patch.subtitle || day.subtitle;
 
       const statusBadge = document.getElementById('activeDayStatusBadge');
       if (statusBadge) {
@@ -1700,8 +2122,10 @@
         }
       }
 
+      const baseItems = Array.isArray(patch.replaceItems) ? patch.replaceItems : (day.items || []);
+      const patchedAdded = Array.isArray(patch.addedItems) ? patch.addedItems : [];
       const customItems = (appState.customSessions[day.id] || []).map((item) => ({ ...item, isCustom: true }));
-      const allItems = [...day.items, ...customItems];
+      const allItems = [...baseItems, ...patchedAdded, ...customItems];
 
       const timeline = document.getElementById('scheduleTimeline');
       timeline.innerHTML = allItems.map((item) => `
@@ -1720,7 +2144,7 @@
           ${item.isCustom ? `
             <button
               type="button"
-              onclick="deleteCustomSession('${day.id}', '${item.id}')"
+              onclick="deleteCustomSession('${escapeHtml(day.id)}', '${escapeHtml(item.id)}')"
               class="no-print shrink-0 p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
               title="Delete custom slot"
             >
@@ -1729,6 +2153,46 @@
           ` : ''}
         </div>
       `).join('');
+    }
+
+    function getCourseThemeClasses(theme) {
+      const themes = {
+        emerald: { card: 'border-emerald-200 bg-emerald-50/50', badge: 'bg-emerald-600 text-white', btn: 'border-emerald-200 text-emerald-800' },
+        slate:   { card: 'border-slate-200 bg-slate-50/70', badge: 'bg-slate-800 text-white', btn: 'border-slate-200 text-slate-700' },
+        amber:   { card: 'border-amber-200 bg-amber-50/50', badge: 'bg-amber-600 text-white', btn: 'border-amber-200 text-amber-900' },
+        indigo:  { card: 'border-indigo-200 bg-indigo-50/50', badge: 'bg-indigo-600 text-white', btn: 'border-indigo-200 text-indigo-800' },
+        pink:    { card: 'border-pink-200 bg-pink-50/50', badge: 'bg-pink-600 text-white', btn: 'border-pink-200 text-pink-800' },
+        cyan:    { card: 'border-cyan-200 bg-cyan-50/50', badge: 'bg-cyan-600 text-white', btn: 'border-cyan-200 text-cyan-800' }
+      };
+      return themes[theme] || themes.slate;
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById('coursesGrid');
+      if (!grid) return;
+      const docs = getAllSourceDocs();
+      grid.innerHTML = getEffectiveCourses().map((c) => {
+        const th = getCourseThemeClasses(c.theme);
+        const doc = docs[c.sourceId];
+        const btnLabel = c.sourceLabel || (doc ? doc.short : 'Course Info');
+        return `
+          <div class="p-3.5 rounded-xl border ${th.card} flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md ${th.badge} font-mono text-[10px] font-bold">${escapeHtml(c.code)}</span>
+                ${c.faculty ? `<span class="text-[10px] font-semibold text-slate-600 truncate">${escapeHtml(c.faculty)}</span>` : ''}
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-2">${escapeHtml(c.name)}</h3>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(c.desc)}</p>
+            </div>
+            ${doc ? `
+              <button type="button" onclick="openSourceModal('${escapeHtml(c.sourceId)}')" class="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/80 hover:bg-white border ${th.btn} text-[10px] font-semibold transition-colors">
+                📄 ${escapeHtml(btnLabel)}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderChecklists() {
@@ -1742,22 +2206,22 @@
             <div class="flex items-start gap-3 flex-1 min-w-0">
               <input
                 type="checkbox"
-                id="chk-${task.id}"
+                id="chk-${escapeHtml(task.id)}"
                 ${task.done ? 'checked' : ''}
-                onchange="toggleTask('${task.id}')"
+                onchange="toggleTask('${escapeHtml(task.id)}')"
                 class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
               />
               <div class="min-w-0 flex-1">
-                <label for="chk-${task.id}" class="block cursor-pointer text-xs sm:text-sm leading-snug ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">
+                <label for="chk-${escapeHtml(task.id)}" class="block cursor-pointer text-xs sm:text-sm leading-snug ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">
                   ${escapeHtml(task.text)}
                 </label>
-                ${renderSourceChip(task.sourceId, task.custom ? 'Custom task added on phone' : '', task.sourceNote)}
+                ${renderSourceChip(task.sourceId, task.custom && !task.sourceId ? 'Custom task added on phone' : '', task.sourceNote)}
               </div>
             </div>
             ${task.custom ? `
               <button
                 type="button"
-                onclick="deleteTask('${task.id}')"
+                onclick="deleteTask('${escapeHtml(task.id)}')"
                 class="no-print shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                 title="Remove custom task"
               >✕</button>
@@ -1793,23 +2257,23 @@
           <div class="flex items-start gap-3 flex-1 min-w-0">
             <input
               type="checkbox"
-              id="rd-${item.id}"
+              id="rd-${escapeHtml(item.id)}"
               ${item.done ? 'checked' : ''}
-              onchange="toggleReading('${item.id}')"
+              onchange="toggleReading('${escapeHtml(item.id)}')"
               class="mt-0.5 w-4 h-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500 cursor-pointer shrink-0"
             />
             <div class="min-w-0 flex-1">
-              <label for="rd-${item.id}" class="block cursor-pointer">
+              <label for="rd-${escapeHtml(item.id)}" class="block cursor-pointer">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold mr-1.5">${escapeHtml(item.course)}</span>
                 <span class="text-xs sm:text-sm ${item.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(item.title)}</span>
               </label>
-              ${renderSourceChip(item.sourceId, item.custom ? 'Added manually on phone' : '', item.sourceNote)}
+              ${renderSourceChip(item.sourceId, item.custom && !item.sourceId ? 'Added manually on phone' : '', item.sourceNote)}
             </div>
           </div>
           ${item.custom ? `
             <button
               type="button"
-              onclick="deleteReading('${item.id}')"
+              onclick="deleteReading('${escapeHtml(item.id)}')"
               class="no-print shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
               title="Remove item"
             >✕</button>
@@ -1821,10 +2285,10 @@
     function renderSourceDirectory() {
       const container = document.getElementById('sourceDirectoryList');
       if (!container) return;
-      container.innerHTML = Object.values(SOURCE_DOCS).map((doc) => `
+      container.innerHTML = Object.values(getAllSourceDocs()).map((doc) => `
         <button
           type="button"
-          onclick="openSourceModal('${doc.id}')"
+          onclick="openSourceModal('${escapeHtml(doc.id)}')"
           class="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-indigo-50/50 transition-colors flex items-start justify-between gap-3"
         >
           <div class="min-w-0">
@@ -1861,8 +2325,8 @@
             <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body)}</p>
           </div>
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 no-print">
-            <button type="button" onclick="copyNoteById('${n.id}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Copy</button>
-            <button type="button" onclick="deleteNote('${n.id}')" class="text-[11px] font-semibold text-rose-500 hover:text-rose-700">Delete</button>
+            <button type="button" onclick="copyNoteById('${escapeHtml(n.id)}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Copy</button>
+            <button type="button" onclick="deleteNote('${escapeHtml(n.id)}')" class="text-[11px] font-semibold text-rose-500 hover:text-rose-700">Delete</button>
           </div>
         </div>
       `).join('');
@@ -1887,21 +2351,26 @@
       renderBusBanner();
       renderSchedule();
       renderChecklists();
+      renderCourses();
       renderReadings();
       renderNotes();
       renderSourceDirectory();
     }
 
     // ------------------------------------------------------------
-    // 5. INTERACTIVE HANDLERS
+    // 6. INTERACTIVE HANDLERS
     // ------------------------------------------------------------
     function toggleQuickGlance() {
       const drawer = document.getElementById('quickGlanceDrawer');
       if (drawer) drawer.classList.toggle('hidden');
     }
 
+    function openCurrentBusSource() {
+      openSourceModal(appState.bus.sourceId || 'route3_bus');
+    }
+
     function openSourceModal(sourceId, clauseNote = '') {
-      const doc = SOURCE_DOCS[sourceId];
+      const doc = getAllSourceDocs()[sourceId];
       if (!doc) return;
       let decodedNote = clauseNote || '';
       try {
@@ -1943,7 +2412,7 @@
     }
 
     function toggleActiveDayDone() {
-      const day = BASE_DAYS.find((d) => d.id === activeDayId);
+      const day = getAllDays().find((d) => d.id === activeDayId);
       if (!day) return;
       const nextDone = !isDayDone(day);
       if (!appState.dayStatusOverrides || typeof appState.dayStatusOverrides !== 'object') {
@@ -1990,6 +2459,7 @@
     function saveBusDetails(e) {
       e.preventDefault();
       appState.bus = {
+        ...appState.bus,
         dayLabel: document.getElementById('busDayLabel').value.trim(),
         departTime: document.getElementById('busDepartTime').value.trim(),
         reportTime: document.getElementById('busReportTime').value.trim(),
@@ -2006,7 +2476,7 @@
     }
 
     function openSessionModal() {
-      const day = BASE_DAYS.find((d) => d.id === activeDayId);
+      const day = getAllDays().find((d) => d.id === activeDayId);
       document.getElementById('sessionModalDayLabel').textContent = day ? `${day.dow}, ${day.short}` : 'Selected Day';
       document.getElementById('sessTime').value = '';
       document.getElementById('sessTitle').value = '';
@@ -2150,7 +2620,7 @@
       document.getElementById('backupStatusDesc').textContent = cloudSyncActive
         ? 'Cloud Sync is active right now — your edits save automatically. You can also copy a JSON backup snapshot anytime.'
         : localSaveAvailable
-          ? 'Your checkboxes, bus edits, custom classes & notes auto-save on this device automatically. Use Backup / Restore below to move edits to another device.'
+          ? 'Your checkboxes, bus edits, patched timetables & notes auto-save on this device automatically. Use Backup / Restore below to move edits to another device.'
           : 'Copy a backup code before switching devices, and paste it below to restore.';
       document.getElementById('backupModal').classList.remove('hidden');
     }
@@ -2160,7 +2630,7 @@
     }
 
     function restoreFromJSON() {
-      const raw = document.getElementById('restoreJsonInput').value.trim();
+      const raw = cleanJsonInput(document.getElementById('restoreJsonInput').value);
       if (!raw) {
         showToast('Paste a backup JSON first');
         return;
@@ -2193,11 +2663,315 @@
         return;
       }
       appState = getDefaultState();
+      undoSnapshot = null;
+      if (localSaveAvailable) {
+        window.localStorage.removeItem(UNDO_STORAGE_KEY);
+      }
       renderAll();
       persistState();
       closeModal('backupModal');
       showToast('Reset to default schedule');
     }
+
+    // ------------------------------------------------------------
+    // 7. GLOBAL SEARCH ENGINE (INSTANT ACROSS ALL TABS & SOURCES)
+    // ------------------------------------------------------------
+    let lastSearchResults = [];
+
+    const STATIC_SEARCH_ENTRIES = [
+      {
+        category: 'Quick ID',
+        badgeClass: 'bg-slate-900 text-white',
+        title: 'Roll Number: EPGP/19/338',
+        detail: 'Section D / D2 • Weekend Batch • Phase V Classroom (Tap to copy)',
+        action: { type: 'quickid', copyValue: 'EPGP/19/338', copyMsg: 'Roll No. copied' }
+      },
+      {
+        category: 'Quick ID',
+        badgeClass: 'bg-slate-900 text-white',
+        title: 'Application Number: EPGP191542',
+        detail: 'Rajat Hariom Sharma • Admission Offer Letter reference (Tap to copy)',
+        action: { type: 'quickid', copyValue: 'EPGP191542', copyMsg: 'Application No. copied' }
+      },
+      {
+        category: 'Quick ID',
+        badgeClass: 'bg-slate-900 text-white',
+        title: 'IIMK Email & LMS ID: eil26rajat@iimk.ac.in',
+        detail: 'Official IIMK Gmail & LMS login username (Tap to copy)',
+        action: { type: 'quickid', copyValue: 'eil26rajat@iimk.ac.in', copyMsg: 'IIMK Email copied' }
+      },
+      {
+        category: 'Contact',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: 'Ms. Reshma U K (Section D Co-ordinator)',
+        detail: 'Phone: 0495-2809492 • Email: coresectiond@iimk.ac.in',
+        action: { type: 'tab', tab: 'info' }
+      },
+      {
+        category: 'Contact',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: 'EPGP Transport & General Office',
+        detail: 'Phones: 0495-2809492 / +91-495-2809418 • Kunnamangalam Campus',
+        action: { type: 'tab', tab: 'info' }
+      },
+      {
+        category: 'Contact',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: 'LMS / Email Password Help: epgp1@iimk.ac.in',
+        detail: 'CC coresectiond@iimk.ac.in for LMS or Gmail login resets',
+        action: { type: 'tab', tab: 'info' }
+      },
+      {
+        category: 'Stay & Travel',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        title: 'Hotel Maharani & IndiGo Flights (6E-2601 / 6E-153 / 6E-5069)',
+        detail: 'Stay Dec 14–22 (~200m to Hotel Span) • BOM↔CCJ via BLR T1 • 15 kg check-in',
+        action: { type: 'tab', tab: 'info' }
+      }
+    ];
+
+    function buildSearchIndex() {
+      const entries = [...STATIC_SEARCH_ENTRIES];
+      const docs = getAllSourceDocs();
+
+      // 1. Morning Bus Info
+      const b = appState.bus || {};
+      entries.push({
+        category: 'Bus Info',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        title: `${b.dayLabel || ''} Bus • ${b.departTime || ''} (${b.vehicleNo || ''})`,
+        detail: `${b.routeLabel || ''} • Report ${b.reportTime || ''} at ${b.pickupPoint || ''} • Driver ${b.driverName || ''} (${b.driverPhone || ''})`,
+        action: { type: 'bus' }
+      });
+
+      // 2. All Daily Schedules (active + completed + patched + custom)
+      getAllDays().forEach((day) => {
+        const patch = (appState.dayPatches && appState.dayPatches[day.id]) || {};
+        const done = isDayDone(day);
+        const dayLabel = `${day.dow}, ${day.short}${done ? ' (Done)' : ''}`;
+        const baseItems = Array.isArray(patch.replaceItems) ? patch.replaceItems : (day.items || []);
+        const patchedAdded = Array.isArray(patch.addedItems) ? patch.addedItems : [];
+        const customItems = appState.customSessions[day.id] || [];
+        const allItems = [...baseItems, ...patchedAdded, ...customItems];
+
+        allItems.forEach((item) => {
+          const srcShort = item.sourceId && docs[item.sourceId] ? docs[item.sourceId].short : (item.sourceText || '');
+          entries.push({
+            category: `Schedule • ${dayLabel}`,
+            badgeClass: done ? 'bg-slate-200 text-slate-600' : 'bg-indigo-100 text-indigo-800',
+            title: `${item.time} — ${item.title}`,
+            detail: [item.desc, item.tag, srcShort, item.sourceNote].filter(Boolean).join(' • '),
+            action: { type: 'schedule', dayId: day.id, dayShort: day.short }
+          });
+        });
+      });
+
+      // 3. Checklists
+      appState.tasks.forEach((task) => {
+        const grp = task.group === 'docs' ? 'Docs Checklist' : 'Campus Checklist';
+        entries.push({
+          category: `${grp}${task.done ? ' ✓' : ''}`,
+          badgeClass: task.group === 'docs' ? 'bg-rose-100 text-rose-800' : 'bg-indigo-100 text-indigo-800',
+          title: task.text,
+          detail: [task.done ? 'Completed' : 'Pending', task.sourceNote].filter(Boolean).join(' • '),
+          action: { type: 'tab', tab: 'checklists' }
+        });
+      });
+
+      // 4. Q1 Courses
+      getEffectiveCourses().forEach((c) => {
+        entries.push({
+          category: 'Q1 Course',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          title: `${c.code} — ${c.name}`,
+          detail: [c.faculty, c.desc].filter(Boolean).join(' • '),
+          action: { type: 'tab', tab: 'courses' }
+        });
+      });
+
+      // 5. Cases & Readings
+      appState.readings.forEach((r) => {
+        entries.push({
+          category: `Reading • ${r.course}${r.done ? ' ✓' : ''}`,
+          badgeClass: 'bg-pink-100 text-pink-800',
+          title: r.title,
+          detail: [r.done ? 'Read' : 'Unread', r.sourceNote].filter(Boolean).join(' • '),
+          action: { type: 'tab', tab: 'courses' }
+        });
+      });
+
+      // 6. Quick Notes
+      appState.notes.forEach((n) => {
+        entries.push({
+          category: `Note • ${n.category}`,
+          badgeClass: 'bg-amber-100 text-amber-900',
+          title: n.title || `${n.category} Note (${n.createdAt})`,
+          detail: n.body,
+          action: { type: 'tab', tab: 'notes' }
+        });
+      });
+
+      // 7. Official Source Documents
+      Object.values(docs).forEach((doc) => {
+        entries.push({
+          category: 'Source Proof',
+          badgeClass: 'bg-slate-200 text-slate-800',
+          title: `📄 ${doc.title}`,
+          detail: `${doc.sender} • ${doc.date} • ${doc.subject} • ${doc.quote}`,
+          action: { type: 'source', sourceId: doc.id }
+        });
+      });
+
+      return entries;
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightSearchTerms(text, terms) {
+      const str = String(text || '');
+      if (!terms.length) return escapeHtml(str);
+      const pattern = new RegExp(`(${terms.map(escapeRegex).join('|')})`, 'ig');
+      const parts = str.split(pattern);
+      return parts.map((part, idx) =>
+        idx % 2 === 1
+          ? `<mark class="bg-amber-200/90 text-slate-950 rounded px-0.5">${escapeHtml(part)}</mark>`
+          : escapeHtml(part)
+      ).join('');
+    }
+
+    function openSearchModal(initialQuery = '') {
+      const modal = document.getElementById('searchModal');
+      const input = document.getElementById('globalSearchInput');
+      if (!modal || !input) return;
+      if (initialQuery) input.value = initialQuery;
+      modal.classList.remove('hidden');
+      runGlobalSearch();
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 30);
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      if (!input) return;
+      input.value = '';
+      runGlobalSearch();
+      input.focus();
+    }
+
+    function setSearchQuickQuery(q) {
+      const input = document.getElementById('globalSearchInput');
+      if (!input) return;
+      input.value = q;
+      runGlobalSearch();
+      input.focus();
+    }
+
+    function runGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const countEl = document.getElementById('searchMatchCount');
+      const resultsEl = document.getElementById('globalSearchResults');
+      if (!input || !resultsEl) return;
+
+      const raw = input.value.trim();
+      if (clearBtn) clearBtn.classList.toggle('hidden', !raw);
+
+      const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) {
+        lastSearchResults = [];
+        if (countEl) countEl.textContent = 'Type to search everything';
+        resultsEl.innerHTML = `
+          <div class="p-6 text-center space-y-1.5">
+            <p class="text-xs font-bold text-slate-700">Instant Search Across Your Entire Dashboard</p>
+            <p class="text-[11px] text-slate-500">Searches all days (including completed days), checklists, courses, readings, quick notes, bus details, contacts & source PDFs.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const allEntries = buildSearchIndex();
+      const matches = allEntries.filter((entry) => {
+        const haystack = `${entry.category} ${entry.title} ${entry.detail}`.toLowerCase();
+        return terms.every((t) => haystack.includes(t));
+      });
+
+      lastSearchResults = matches;
+      if (countEl) countEl.textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'}`;
+
+      if (!matches.length) {
+        resultsEl.innerHTML = `
+          <div class="p-6 text-center space-y-1">
+            <p class="text-xs font-bold text-slate-700">No matches for "${escapeHtml(raw)}"</p>
+            <p class="text-[11px] text-slate-500">Try a shorter keyword like a course code, faculty name, date, or phone number.</p>
+          </div>
+        `;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.slice(0, 40).map((item, idx) => `
+        <button
+          type="button"
+          onclick="handleSearchResultClick(${idx})"
+          class="w-full text-left px-4 py-3 hover:bg-indigo-50/60 transition-colors flex items-start justify-between gap-3"
+        >
+          <div class="min-w-0 flex-1 space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${item.badgeClass}">${escapeHtml(item.category)}</span>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${highlightSearchTerms(item.title, terms)}</p>
+            ${item.detail ? `<p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">${highlightSearchTerms(item.detail, terms)}</p>` : ''}
+          </div>
+          <span class="shrink-0 text-xs font-bold text-indigo-600 mt-1">→</span>
+        </button>
+      `).join('');
+    }
+
+    function handleSearchResultClick(idx) {
+      const item = lastSearchResults[idx];
+      if (!item || !item.action) return;
+      const act = item.action;
+      closeModal('searchModal');
+
+      if (act.type === 'schedule') {
+        activeDayId = act.dayId;
+        activeTab = 'schedule';
+        renderTabs();
+        renderSchedule();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Opened ${act.dayShort}`);
+      } else if (act.type === 'tab') {
+        switchTab(act.tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (act.type === 'source') {
+        openSourceModal(act.sourceId);
+      } else if (act.type === 'bus') {
+        const footer = document.querySelector('footer');
+        if (footer) footer.scrollIntoView({ behavior: 'smooth' });
+      } else if (act.type === 'quickid') {
+        const drawer = document.getElementById('quickGlanceDrawer');
+        if (drawer) drawer.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (act.copyValue) copyText(act.copyValue, act.copyMsg || 'Copied');
+      }
+    }
+
+    // Keyboard shortcuts: '/' to open search, 'Escape' to close active modals
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+      if (e.key === 'Escape') {
+        ['searchModal', 'pasteUpdateModal', 'busModal', 'sessionModal', 'backupModal', 'sourceModal'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) closeModal(id);
+        });
+      } else if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        openSearchModal();
+      }
+    });
 
     // Boot App
     loadLocalState();
@@ -2207,4 +2981,3 @@
   </script>
 </body>
 </html>
-```
